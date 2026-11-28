@@ -21,6 +21,11 @@ Property discovery should deepen those same documents: keep shared definitions,
 assumptions, boundary contracts and verification gaps connected to the promises
 they clarify, with links to executable evidence in its normal location.
 
+Projects should be able to choose formal verification tools in their own
+instructions and have agents maintain the corresponding properties and proofs
+as code changes. The workflow should connect each checked statement to the
+implementation people use and make remaining integration obligations visible.
+
 IntentBond supports people working manually, with coding agents, or in CI.
 Existing project documents and tools remain usable. Factory orchestration,
 approval authority, deployment, and production monitoring belong to the

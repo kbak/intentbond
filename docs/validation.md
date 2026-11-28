@@ -43,6 +43,11 @@ passing behavior, rejection of boundary and equality-only defects, and passing
 restoration. The equality-only defect satisfies the boundary and translation
 properties but violates the full expiration postcondition. Native logs and
 evidence are retained as artifacts.
+The Rust job also runs the [formal verification worked example](../examples/rust-verification).
+It requires a passing production-function proof, rejection of an inclusive-cursor
+mutation, a passing function proof alongside a failing caller integration test,
+rejection of missing proof bindings, and successful restoration. This exercises
+the distinction between the verified decision and its tested use by the application.
 JavaScript dependencies and OFT downloads require network access. QuickCheck is
 provisioned only in its dedicated disposable runner.
 

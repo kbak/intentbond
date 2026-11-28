@@ -194,6 +194,14 @@ Give your agent the [development skill](intentbond/skills/intentbond/SKILL.md)
 to maintain requirements, code, tests, and links during changes. Configure CI
 separately to enforce checks on pull requests.
 
+To adopt formal verification, name the verifier and applicable code in your
+project instructions. The same skill follows the
+[formal verification workflow](intentbond/skills/intentbond/references/verification.md)
+to derive properties, connect proofs to executable behavior, and maintain them
+with code changes. The [Rust/Verus worked example](examples/rust-verification)
+includes project instructions, a verified production function, caller tests and
+deliberate defects that exercise both boundaries.
+
 IntentBond also works manually and in CI. The
 [IntentMade integration](https://github.com/kbak/intentmade/blob/main/docs/traceability.md)
 is optional.

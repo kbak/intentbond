@@ -1,0 +1,20 @@
+{
+  "schema_version": 1,
+  "name": "rust-verification",
+  "inputs": ["requirements.md", "src", "run.py", "Cargo.toml", "Cargo.lock", "AGENTS.md", "README.md"],
+  "specification_paths": ["requirements.md", "AGENTS.md", "README.md"],
+  "test_paths": ["src", "run.py"],
+  "required_coverage": {"req": ["impl", "utest"]},
+  "tests": {
+    "command": ["python3", "run.py"],
+    "format": "junit",
+    "reports": ["tests.xml", "proofs.xml"],
+    "verus_reports": ["proofs.xml"],
+    "timeout_seconds": 180,
+    "execution_links": {
+      "format": "junit-properties-v1",
+      "artifact_types": ["utest", "proof"],
+      "required_artifacts": ["utest~cursor-boundaries", "utest~page-filter", "proof~cursor-admission"]
+    }
+  }
+}
