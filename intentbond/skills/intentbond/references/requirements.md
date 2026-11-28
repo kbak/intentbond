@@ -27,6 +27,15 @@ questions without turning every suggestion into a promise. Label an agent's
 interpretation as inferred until the user resolves it. An implementation's current
 behavior alone does not establish the user's intent.
 
+When two plausible readings would produce different observable outcomes, find a
+concrete case that distinguishes them. If existing decisions leave the case open
+and it matters to the current work, ask which outcome the user expects and why.
+If the user accepts either outcome, preserve that freedom in the requirement.
+
+For example, a 30-minute inactivity timeout leaves open what counts as activity.
+Ask, “Someone walks away for 30 minutes while the page keeps polling in the
+background. When they return, should they have to sign in again?”
+
 Write intent and specifications as current product documents: state the desired
 outcomes, decisions and reasons directly. Avoid dated attributions, conversation
 recaps and migration histories in the maintained narrative. Link a discussion,
