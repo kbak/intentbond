@@ -1,11 +1,45 @@
-"""Incremental evidence and JUnit for implementation replay and mutation checks."""
+"""Evidence and JUnit for model checks, implementation replay and mutation checks."""
 
 import json
 import time
 import xml.etree.ElementTree as ET
 from pathlib import Path
 
-from .common import write_json
+from .common import digest, write_json
+
+
+def finalize_model_check(root, captured, out, result, write_junit):
+    """Recheck both input copies before writing the reports and hashing the artifacts."""
+    changed = []
+    for name, sha in result["inputs"].items():
+        try:
+            if (
+                digest((root / name).read_bytes()) != sha
+                or digest((captured / name).read_bytes()) != sha
+            ):
+                changed.append(name)
+        except OSError:
+            changed.append(name)
+    if changed:
+        for case in result["commands"]:
+            case.update(
+                status="error", outcome="error", error=f"Inputs changed during checking: {changed}"
+            )
+    statuses = {case["status"] for case in result["commands"]}
+    if "error" in statuses:
+        result["status"] = "error"
+    elif "failed" in statuses:
+        result["status"] = "failed"
+    else:
+        result["status"] = "passed"
+    write_junit(result, out / "junit.xml")
+    result["artifacts"] = {
+        str(p.relative_to(out)): digest(p.read_bytes())
+        for p in sorted(out.rglob("*"))
+        if p.is_file()
+    }
+    write_json(out / "result.json", result)
+    return result
 
 
 class ReplayEvidence:

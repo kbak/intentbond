@@ -7,7 +7,8 @@ import xml.etree.ElementTree as ET
 from dataclasses import dataclass, field
 from pathlib import Path
 
-from .common import CheckError, canonical, digest, read_json, relative_path, run, write_json
+from .common import CheckError, canonical, digest, read_json, relative_path, run
+from .model_evidence import finalize_model_check
 
 Z3_PACKAGE_VERSION = "5.1.0.0"
 
@@ -245,33 +246,4 @@ def check_models(root, manifest, out, *, backend="smt"):
         except (CheckError, KeyError, TypeError, OSError, ValueError) as exc:
             case.update(status="error", outcome="error", error=str(exc))
         result["commands"].append(case)
-    changed = []
-    for name, sha in hashes.items():
-        try:
-            if (
-                digest((root / name).read_bytes()) != sha
-                or digest((captured / name).read_bytes()) != sha
-            ):
-                changed.append(name)
-        except OSError:
-            changed.append(name)
-    if changed:
-        for case in result["commands"]:
-            case.update(
-                status="error", outcome="error", error=f"Inputs changed during checking: {changed}"
-            )
-    result["status"] = (
-        "error"
-        if any(c["status"] == "error" for c in result["commands"])
-        else "failed"
-        if any(c["status"] == "failed" for c in result["commands"])
-        else "passed"
-    )
-    write_junit(result, out / "junit.xml")
-    result["artifacts"] = {
-        str(p.relative_to(out)): digest(p.read_bytes())
-        for p in sorted(out.rglob("*"))
-        if p.is_file()
-    }
-    write_json(out / "result.json", result)
-    return result
+    return finalize_model_check(root, captured, out, result, write_junit)
