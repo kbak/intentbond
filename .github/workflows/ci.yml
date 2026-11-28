@@ -213,3 +213,6 @@ jobs:
       - name: Qualify linked tests and proofs
         working-directory: ${{ runner.temp }}
         run: python source/scripts/check_rust_example.py --out qualification
+      - name: Qualify the formal verification workflow example
+        working-directory: ${{ runner.temp }}
+        run: python source/scripts/check_rust_verification.py --out cursor-qualification

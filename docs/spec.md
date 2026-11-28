@@ -65,6 +65,19 @@ ambiguity, observation semantics and preserved obligations during evolution.
 This is authoring guidance,
 not a new runtime schema or an automated guarantee of property adequacy.
 
+The packaged [formal verification workflow](../intentbond/skills/intentbond/references/verification.md)
+applies when requested or adopted through project instructions. Those instructions
+select the verifier and affected scope. Agents derive obligations from maintained
+requirements, identify the checked implementation or model and its correspondence,
+maintain proofs and boundary tests with code, and replay native checks. They check
+actual proof dependencies and verification settings against the project's trust
+policy, retaining unresolved outcomes for failed or missing required audits. Missing
+obligations and changes to assumptions or guarantees remain visible for normal
+semantic review. The [Rust/Verus worked example](../examples/rust-verification)
+checks an executable cursor decision and tests its caller. Its qualification
+demonstrates detection of implementation and caller defects with distinct proof
+and test outcomes.
+
 ## Feature map
 
 Each mapped requirement has supporting implementation and test links. The map

@@ -49,6 +49,10 @@ Use additional guidance for the work it covers:
   [discovery pass](../property-testing/SKILL.md#discover-and-review-properties).
 - **Translate or change a promise:** use shared
   [translation guidance](../property-testing/references/formalization.md).
+- **Formalize code or maintain proofs:** when requested or required by project
+  instructions, follow the [formal verification workflow](references/verification.md).
+  Apply the project's selected verifier and scope even when the individual task
+  omits verification.
 - **Add or strengthen executable properties:** use
   [check implementation](../property-testing/SKILL.md#implement-and-maintain-checks)
   and only the applicable framework guide. Property tests are not required for
@@ -84,7 +88,7 @@ Start with printed status, counts, diagnostics and paths. Inspect required chang
 in review.json; review.patch selects specification/test/optional review paths and
 may not contain the full candidate diff or require repeating completed review.
 Open detailed reports/logs for failures or unresolved questions.
-Use `ib impact --compact --evidence PATH` for counts and review observations;
+Use `ib impact --compact --evidence EVIDENCE_DIR/evidence.json` for counts and review observations;
 follow its full-output command for details. Gaps and hubs are inspection cues,
 not proof of missing requirements or correctness.
 

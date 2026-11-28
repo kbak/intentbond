@@ -9,3 +9,4 @@ recursive-include scripts *.py
 recursive-include .github/workflows *.yml
 recursive-include requirements *.in *.txt
 recursive-include examples/rust-execution *.rs Cargo.toml Cargo.lock
+recursive-include examples/rust-verification *.rs Cargo.toml Cargo.lock
