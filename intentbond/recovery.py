@@ -680,6 +680,24 @@ def requirement_review(claims, before, after):
     return records
 
 
+def _prepare_validation_baseline(validation, source, manifest, candidate, patch_path):
+    """Save the original-to-proposal patch and commit the proposal for checking."""
+    shutil.copytree(source, validation, symlinks=True)
+    initialize(validation, "Captured source for recovery diff")
+    candidate_paths = {entry["path"] for entry in candidate.manifest}
+    for entry in manifest:
+        if entry["path"] not in candidate_paths:
+            (validation / entry["path"]).unlink()
+    for entry in candidate.manifest:
+        name = entry["path"]
+        put_file(validation, name, entry["mode"], read_entry(candidate.root, name)[1])
+    git(validation, "add", "--force", "--all", "--", ".")
+    patch_path.write_bytes(
+        git(validation, "diff", "--cached", "--binary", "--no-ext-diff", "--no-textconv")
+    )
+    return commit(validation, "Proposed recovered baseline (review pending)")
+
+
 def check_recovery(directory, scope_path, out, jar, java="java", *, preflight=False):
     directory = directory.resolve(strict=True)
     try:
@@ -797,29 +815,10 @@ def check_recovery(directory, scope_path, out, jar, java="java", *, preflight=Fa
             if result["diagnostics"]:
                 result["status"] = "rejected"
             else:
-                # Build a disposable baseline with the candidate bytes. This is
-                # validation of an initial baseline, not a change from an empty graph.
                 validation = scratch / "validation"
-                shutil.copytree(directory / "source", validation, symlinks=True)
-                initialize(validation, "Captured source for recovery diff")
-                candidate_paths = {entry["path"] for entry in candidate.manifest}
-                for entry in manifest:
-                    if entry["path"] not in candidate_paths:
-                        (validation / entry["path"]).unlink()
-                for entry in candidate.manifest:
-                    put_file(
-                        validation,
-                        entry["path"],
-                        entry["mode"],
-                        read_entry(candidate.root, entry["path"])[1],
-                    )
-                git(validation, "add", "--force", "--all", "--", ".")
-                (out / "proposal.patch").write_bytes(
-                    git(
-                        validation, "diff", "--cached", "--binary", "--no-ext-diff", "--no-textconv"
-                    )
+                baseline = _prepare_validation_baseline(
+                    validation, directory / "source", manifest, candidate, out / "proposal.patch"
                 )
-                baseline = commit(validation, "Proposed recovered baseline (review pending)")
                 checked = check(
                     validation,
                     out / "scope.json",

@@ -8,7 +8,8 @@ import urllib.request
 import xml.etree.ElementTree as ET
 from pathlib import Path
 
-from .common import CheckError, canonical, digest, read_json, relative_path, run, write_json
+from .common import CheckError, canonical, digest, read_json, relative_path, run
+from .model_evidence import finalize_model_check
 
 ALLOY_VERSION = "6.2.0"
 ALLOY_SHA256 = "6b8c1cb5bc93bedfc7c61435c4e1ab6e688a242dc702a394628d9a9801edb78d"
@@ -271,33 +272,4 @@ def check_models(root, manifest, out, jar, java="java"):
         except (CheckError, OSError, ValueError, KeyError, TypeError) as exc:
             case.update(status="error", outcome="error", error=str(exc))
         result["commands"].append(case)
-    changed = []
-    for name, sha in hashes.items():
-        try:
-            if (
-                digest((root / name).read_bytes()) != sha
-                or digest((captured / name).read_bytes()) != sha
-            ):
-                changed.append(name)
-        except OSError:
-            changed.append(name)
-    if changed:
-        for case in result["commands"]:
-            case.update(
-                status="error", outcome="error", error=f"Inputs changed during checking: {changed}"
-            )
-    result["status"] = (
-        "error"
-        if any(c["status"] == "error" for c in result["commands"])
-        else "failed"
-        if any(c["status"] == "failed" for c in result["commands"])
-        else "passed"
-    )
-    write_junit(result, out / "junit.xml")
-    result["artifacts"] = {
-        str(p.relative_to(out)): digest(p.read_bytes())
-        for p in sorted(out.rglob("*"))
-        if p.is_file()
-    }
-    write_json(out / "result.json", result)
-    return result
+    return finalize_model_check(root, captured, out, result, write_junit)

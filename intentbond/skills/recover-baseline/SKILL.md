@@ -22,30 +22,18 @@ tooling, CLI arguments, or knowledge of the artifact schema.
 
 ## Set up the tools
 
-Identify and retain the target project's absolute path before acquiring tooling.
-If starting from a GitHub skill URL and a matching tool checkout is unavailable,
-clone that repository into a new agent-managed directory outside the target project.
-Honor the branch, tag or commit in the supplied URL; resolve it to a commit and
-read both this skill and references/recovery.md from that same checkout. For an
-unqualified copy of this skill, the upstream is
-`https://github.com/kbak/intentbond.git`, branch `main`. Keep the
-resolved tooling commit for the handoff. Use HTTPS for a public checkout; do not
-require the caller to clone the tool or configure GitHub SSH access.
+Retain the target project's absolute path for the recovery command. Reuse the
+matching local checkout, package or factory runtime, preserving local changes.
+If the tooling is missing, clone the supplied repository into a new directory
+outside the target and check out the requested ref. Use HTTPS for a public
+checkout. With only an unversioned skill copy, use
+`https://github.com/kbak/intentbond.git` at `main`.
 
-For a supplied local checkout, packaged skill or preconfigured factory runtime,
-reuse its matching code and included reference. Preserve the caller's chosen
-version and local changes; do not replace them with upstream main. If code is
-missing, fetch the supplied repository/ref into a separate checkout. When only
-an unversioned skill copy is available, use upstream main and reread its complete
-guidance. Resolve relative references against the tool checkout, not the target
-project; an inline reference supplied by the adapter needs no separate download.
-
-Read the [setup and record format](references/recovery.md), then install any
-missing tooling in an isolated Python environment outside the target project.
-Follow that contract for prerequisites, revision matching and commands. Keep
-the target path explicit when running recovery after setup. This skill needs an
-agent with repository, shell and (when downloading) network access; if a capability
-is unavailable, explain the specific blocker and request only the missing access.
+Read this skill and the [setup and record format](references/recovery.md) from
+the same revision, using the inline reference when supplied. Follow its setup
+procedure for prerequisites, isolated installation and recording the tool
+revision. If repository, shell or download access blocks setup, request the
+specific access needed.
 
 ## Choose the scope and preserve the original
 
