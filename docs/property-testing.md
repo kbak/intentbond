@@ -16,6 +16,13 @@ requirements using the existing test workflow. Preserve their meaning and retain
 regression examples for any defects found." The skill reuses existing IDs and
 does not require another requirements document or approval stage.
 
+For generators that may miss important states, use the skill's
+[generator reach review](../intentbond/skills/property-testing/references/generator-reach.md).
+For a selected fault-injection experiment, use
+[mutation diagnosis](../intentbond/skills/property-testing/references/mutation-diagnosis.md)
+to distinguish an unexercised mutation, an ineffective fault, an assertion gap
+and an unavailable result. Both fit the normal runner and evidence flow.
+
 ## Discover properties in the maintained specification
 
 Keep user outcomes and rationale in `intent.md`, and requirements, property

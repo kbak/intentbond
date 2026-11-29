@@ -66,6 +66,12 @@ Optional [decomposition](../intentbond/skills/property-testing/references/decomp
 maps selected intermediate obligations to actual code boundaries, retaining caller
 checks and explicit composition assumptions. Premise witnesses can address concrete
 vacuity or masking concerns; neither technique establishes general test adequacy.
+Optional [generator reach review](../intentbond/skills/property-testing/references/generator-reach.md)
+examines structural exploration limits and observed state witnesses.
+[Mutation diagnosis](../intentbond/skills/property-testing/references/mutation-diagnosis.md)
+separates missing execution, ineffective mutations and oracle gaps, attributing
+detection to the targeted fault in the same trace. These procedures use the
+existing runner, requirement identities and evidence flow.
 This is authoring guidance,
 not a new runtime schema or an automated guarantee of property adequacy.
 

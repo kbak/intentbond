@@ -103,6 +103,11 @@ the complete statement; translation review identifies what remains unchecked.
 Exercise the actual implementation. Specify generators for relevant boundaries,
 invalid inputs, and operation sequences; generated valid inputs must not silently exclude promised
 behavior. Pair safety constraints with required successful behavior where relevant.
+When strengthening a generator or investigating an unexercised behavior, use
+[generator reach](references/generator-reach.md) to identify structural limits and
+check meaningful state witnesses. Reach and assertion sensitivity are separate:
+use [mutation diagnosis](references/mutation-diagnosis.md) for an authorized fault
+injection experiment. Neither procedure is required for every test change.
 Check that the premises admit cases and the assertion constrains the implementation,
 including the caller obligations identified above. An independently correct helper
 does not establish that every path invokes it or preserves its result.
