@@ -51,15 +51,39 @@ class RecoveryFeedbackTests(RecoveryFixture):
             {
                 "description": "Implementation link needs review.",
                 "items": ["req~session-expiration~1"],
+                "sources": [
+                    *self.claims["items"][0]["sources"],
+                    {
+                        "path": "session.py",
+                        "start_line": 1,
+                        "end_line": 2,
+                        "quote": (self.bundle / "source/session.py").read_text().rstrip("\n"),
+                        "role": "implementation",
+                    },
+                ],
+            },
+            {
+                "description": "Which background requests count as activity?",
+                "items": [],
                 "sources": [],
-            }
+            },
         ]
         self.save_claims()
         result = self.run_check()
         self.assertEqual(result["status"], "rejected", result)
         self.assertEqual(result["proposal_checks"], "passed")
         summary = (self.out / result["summary"]).read_text()
-        self.assertIn("Implementation link needs review.", summary)
+        # [utest->req~ib-recovery-citations~1]
+        gaps = summary.split("## Decisions and gaps\n\n")[1].split("\n\n", 1)[0]
+        self.assertEqual(
+            gaps.splitlines(),
+            [
+                "- Implementation link needs review.",
+                "  - Affected items: `req~session-expiration~1`",
+                "  - Original sources: <code>README.md:3</code>, <code>session.py:1-2</code>",
+                "- Which background requests count as activity?",
+            ],
+        )
         self.assertIn("1 passed, 0 failed", summary)
         self.assertIn("policy is not satisfied", summary)
         self.assertIn(result["summary"], result["artifacts"])

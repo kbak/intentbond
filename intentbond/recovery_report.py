@@ -1,5 +1,7 @@
 """Render the documentation proposal and its check results for review."""
 
+from html import escape
+
 
 def render_review(result, checked, provenance):
     tests = checked.get("tests", {})
@@ -36,6 +38,18 @@ def render_review(result, checked, provenance):
     issues = provenance.get("open_issues", [])
     for issue in issues:
         lines.append("- " + issue["description"].replace("\n", " "))
+        # [impl->req~ib-recovery-citations~1]
+        if issue["items"]:
+            lines.append("  - Affected items: " + ", ".join(f"`{item}`" for item in issue["items"]))
+        locations = []
+        for source in issue["sources"]:
+            path = source["path"].replace("\n", r"\n").replace("\r", r"\r")
+            location = f"{escape(path)}:{source['start_line']}"
+            if source["end_line"] != source["start_line"]:
+                location += f"-{source['end_line']}"
+            locations.append(f"<code>{location}</code>")
+        if locations:
+            lines.append("  - Original sources: " + ", ".join(locations))
     if not issues:
         lines.append(
             "No open questions were recorded in validated claim records. Review for omissions."

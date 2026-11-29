@@ -756,6 +756,9 @@ Existing assertions: [test_dirty_checkouts_fail_before_writing_recovery_files](.
 
 Every selected recovered item requires provenance. A documented claim requires an intent citation; each citation identifies inventoried original text with matching complete line quotations. Generated wording cannot be its own historical source. Citation validation does not establish semantic support or approval.
 
+The recovery review lists each validated open issue with its recorded affected
+item IDs and original source locations when supplied.
+
 Covers:
 - `intent~ib-adopt-existing-project~1`
 
@@ -763,9 +766,9 @@ Needs: impl, utest
 
 Documentation: [intentbond/skills/recover-baseline/references/recovery.md](../intentbond/skills/recover-baseline/references/recovery.md).
 
-Implementation: [intentbond/recovery.py](../intentbond/recovery.py).
+Implementation: [claim validation](../intentbond/recovery.py) and [review rendering](../intentbond/recovery_report.py).
 
-Existing assertions: [test_citations_cannot_be_invented_or_self_supporting](../tests/test_recovery.py); [test_missing_provenance_and_duplicate_claims_fail](../tests/test_recovery.py).
+Existing assertions: [test_citations_cannot_be_invented_or_self_supporting](../tests/test_recovery.py); [test_missing_provenance_and_duplicate_claims_fail](../tests/test_recovery.py); [test_partial_proposal_reports_valid_integrity_and_failed_graph_separately](../tests/test_recovery_feedback.py).
 
 ### Preserve executable source and existing tests during recovery
 `req~ib-recovery-edits~1`

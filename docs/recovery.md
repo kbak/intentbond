@@ -167,8 +167,10 @@ justify the cost.
 
 Start with the generated `recovery-review.md`. It separates proposal checks
 (source preservation, citations and original-ID accounting) from graph/test
-results, and links the detailed artifacts. A structurally incomplete proposal can
-still have valid citations and be useful for review. Accepting documentation does
+results, and links the detailed artifacts. Under **Decisions and gaps**, each
+open question includes any recorded item IDs and file locations in the original
+source so you can inspect the evidence for that question. A structurally incomplete
+proposal can still have valid citations and be useful for review. Accepting documentation does
 not bypass the configured checks for later development. Record missing evidence
 and resolve any changes to that policy through the project's review process.
 

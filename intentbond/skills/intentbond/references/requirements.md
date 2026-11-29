@@ -27,14 +27,23 @@ questions without turning every suggestion into a promise. Label an agent's
 interpretation as inferred until the user resolves it. An implementation's current
 behavior alone does not establish the user's intent.
 
-When two plausible readings would produce different observable outcomes, find a
-concrete case that distinguishes them. If existing decisions leave the case open
-and it matters to the current work, ask which outcome the user expects and why.
-If the user accepts either outcome, preserve that freedom in the requirement.
+Before asking, check existing decisions, documentation, examples and relevant test
+assertions. If an agreed decision settles the case, use it. A passing assertion
+shows what the test expects. Ask when the open choice changes an obligation or
+what a check can establish, and the current work depends on that distinction.
 
-For example, a 30-minute inactivity timeout leaves open what counts as activity.
-Ask, “Someone walks away for 30 minutes while the page keeps polling in the
-background. When they return, should they have to sign in again?”
+Show a concrete case where plausible readings give different outcomes, or where
+even clear wording permits a surprising result. For a proposed 30-minute inactivity
+timeout, ask, “A page polls every minute. If each poll resets the timer, someone
+can leave on Friday and still be signed in on Monday. Should polling keep the
+session alive?” Ask why when the reason would guide similar cases.
+
+Reflect the answer back as an observable obligation. If the user says no, add
+“Background polling does not reset the inactivity timer” to the timeout requirement
+and keep the unattended session as an acceptance example beside it. If either
+outcome is acceptable, preserve that freedom. If the user skips the question,
+leave it open in the existing intent notes and continue work that does not depend
+on the answer.
 
 Write intent and specifications as current product documents: state the desired
 outcomes, decisions and reasons directly. Avoid dated attributions, conversation
