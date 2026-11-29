@@ -62,6 +62,10 @@ preserving proposal status and source/evidence limits. Shared
 [translation guidance](../intentbond/skills/property-testing/references/formalization.md)
 accounts for selected behavioral clauses, missing and extra restrictions, local
 ambiguity, observation semantics and preserved obligations during evolution.
+Optional [decomposition](../intentbond/skills/property-testing/references/decomposition.md)
+maps selected intermediate obligations to actual code boundaries, retaining caller
+checks and explicit composition assumptions. Premise witnesses can address concrete
+vacuity or masking concerns; neither technique establishes general test adequacy.
 This is authoring guidance,
 not a new runtime schema or an automated guarantee of property adequacy.
 
@@ -513,7 +517,7 @@ Implementation: [intentbond/testing.py](../intentbond/testing.py).
 
 Existing assertions: [test_merge_preserves_outcomes_and_completion_policy](../tests/test_report_properties.py); [test_suite_failure_survives_passing_cases_and_merge](../tests/test_report_properties.py); [test_missing_reported_cases_are_rejected](../tests/test_report_properties.py); [test_zero_discovered_tests](../tests/test_workflow.py); [test_skipped_test](../tests/test_workflow.py); [test_doctype_is_rejected_in_supported_xml_encodings](../tests/test_reports.py); [test_supported_xml_encodings_and_predefined_entities_remain_valid](../tests/test_reports.py).
 
-Evidence limit: The generated merge domain is 1–4 reports with 1–12 final outcomes each; it does not cover arbitrary XML or every producer dialect.
+Evidence limit: The generated merge domain is 1–4 reports with 0–12 final outcomes each; it does not cover arbitrary XML or every producer dialect. Producer truthfulness, stable inputs during reads, and caller enforcement of command success remain separate obligations; sampled helper and pipeline checks do not prove their composition.
 
 ### Require fresh reports inside the captured candidate
 `req~ib-fresh-reports~1`

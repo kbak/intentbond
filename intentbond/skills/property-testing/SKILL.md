@@ -69,6 +69,13 @@ records and their citations without turning them into a second authored contract
 
 ## Implement and maintain checks
 
+When a selected property spans several stages or intermediate states are costly
+to reach, consider [decomposition](references/decomposition.md). Derive local
+obligations at existing code boundaries, retain a parent check, and keep unproven
+connections explicit. Use premise witnesses where vacuity or masking is a concrete
+concern; decomposition and activation checks are optional aids with no established
+general detection advantage.
+
 Improve the maintained test suite for the selected behavior. Start from approved
 requirements and their linked implementation; inferred behavior is a proposed
 property until its intended meaning is established. Reuse existing test libraries,

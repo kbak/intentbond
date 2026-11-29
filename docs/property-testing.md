@@ -52,6 +52,20 @@ These questions strengthen authoring and review. They do not make every inferred
 rule an accepted requirement or every Lean-shaped statement a proof. There is no
 mandatory extra property layer, JSON catalog, or exhaustive plan for routine edits.
 
+## Optional decomposition
+
+For a selected guarantee spanning several stages, consider the skill's
+[decomposition procedure](../intentbond/skills/property-testing/references/decomposition.md).
+It works backward to intermediate obligations at actual code boundaries, using
+local checks and a retained parent test. Keep assumed, sampled, reasoned and
+machine-checked connections distinct; passing local tests do not prove composition.
+
+Use explicit premise witnesses when a conditional check risks passing vacuously
+or another guard can mask the behavior. A generator category alone does not show
+that it was exercised. Fit witnesses within the existing budget and leave
+inaccessible premises explicit. The [evaluation conclusion](property-evaluation.md#decomposition-evaluation)
+supports retaining this as an optional technique rather than a required workflow.
+
 ## When to add and update properties
 
 When [documenting an existing project](recovery.md), identify existing properties

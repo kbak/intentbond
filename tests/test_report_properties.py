@@ -18,7 +18,7 @@ from intentbond.common import CheckError
 from intentbond.testing import counts_pass, junit_counts, merge_reports
 
 OUTCOMES = st.sampled_from(["passed", "failed", "errors", "skipped"])
-REPORTS = st.lists(st.lists(OUTCOMES, min_size=1, max_size=12), min_size=1, max_size=4)
+REPORTS = st.lists(st.lists(OUTCOMES, min_size=0, max_size=12), min_size=1, max_size=4)
 SEARCH = settings(max_examples=100, database=None, derandomize=True, deadline=None, print_blob=True)
 
 
@@ -40,6 +40,9 @@ def report(path, outcomes, *, wrapped=False):
 class ReportPropertyTests(unittest.TestCase):
     @SEARCH
     @example(reports=[["passed", "skipped"]], wrapped=True, allow_skipped=None)
+    @example(reports=[["passed", "skipped"]], wrapped=True, allow_skipped=False)
+    @example(reports=[[]], wrapped=False, allow_skipped=True)
+    @example(reports=[["passed"]], wrapped=False, allow_skipped=False)
     @example(reports=[["passed"], ["failed"]], wrapped=False, allow_skipped=True)
     @given(
         reports=REPORTS, wrapped=st.booleans(), allow_skipped=st.sampled_from([None, False, True])
@@ -75,10 +78,12 @@ class ReportPropertyTests(unittest.TestCase):
 
     @SEARCH
     @example(passed=1, declared=1, failure="errors", wrapped=True)
+    @example(passed=1, declared=1, failure="failure", wrapped=True)
+    @example(passed=1, declared=1, failure="error", wrapped=False)
     @given(
         passed=st.integers(1, 30),
         declared=st.integers(1, 30),
-        failure=st.sampled_from(["errors", "failures"]),
+        failure=st.sampled_from(["errors", "failures", "error", "failure"]),
         wrapped=st.booleans(),
     )
     def test_suite_failure_survives_passing_cases_and_merge(
@@ -91,7 +96,10 @@ class ReportPropertyTests(unittest.TestCase):
                 root / name for name in ("broken.xml", "healthy.xml", "merged.xml")
             )
             tree = report(broken, ["passed"] * passed, wrapped=wrapped)
-            tree.set(failure, str(declared))
+            if failure in {"error", "failure"}:
+                ET.SubElement(tree, failure, message="suite setup failed")
+            else:
+                tree.set(failure, str(declared))
             ET.ElementTree(tree).write(broken, encoding="utf-8")
             report(healthy, ["passed"] * passed)
             ET.ElementTree(merge_reports([(broken.name, broken), (healthy.name, healthy)])).write(

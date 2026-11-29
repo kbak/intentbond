@@ -54,3 +54,20 @@ Timeouts, collection errors and unrelated exceptions do not count as detections.
 When the targeted source changes, update the fixed mutation and its expected
 assertion. These checks measure sensitivity to the listed faults; they are not
 an estimate of general bug detection or a proof of correctness.
+
+## Decomposition evaluation
+
+Small authoring comparisons on JUnit completion and execution-evidence pipelines
+produced mixed mutation-detection results. Decomposition did not consistently
+outperform the existing property-testing guidance. A direct comparison holding
+decomposition guidance constant found no additional detections from explicit
+premise-activation instructions. The small author samples, synthetic fault sets,
+partial activation coverage and unequal work per generated example do not establish
+a general benefit or harm.
+
+The [optional procedure](../intentbond/skills/property-testing/references/decomposition.md)
+retains useful boundary reasoning, caller checks and targeted nonvacuity witnesses.
+A witness establishes the selected premise was exercised, not that the assertion
+is adequate or the composition proved. Useful report cases are maintained in the
+existing test suite; the exploratory comparison harnesses and generated author
+suites are not part of the supported validation workflow.

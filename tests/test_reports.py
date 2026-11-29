@@ -45,9 +45,24 @@ class ReportTests(unittest.TestCase):
         self.assertTrue(result["suite_failed"])
 
     def test_disabled_case_is_not_executed(self):
-        result = self.parse('<testsuite><testcase name="one" status="notrun"/></testsuite>')
-        self.assertEqual(result["passed"], 0)
-        self.assertEqual(result["skipped"], 1)
+        for status in ("notrun", "disabled", "skipped"):
+            with self.subTest(status=status):
+                result = self.parse(
+                    f'<testsuite><testcase name="one" status="{status}"/></testsuite>'
+                )
+                self.assertEqual(result["passed"], 0)
+                self.assertEqual(result["skipped"], 1)
+
+    def test_invalid_summary_counts_are_rejected(self):
+        for field in ("tests", "failures", "errors", "skipped", "disabled"):
+            for value in ("-1", "not-an-integer", "1.5"):
+                for wrapped in (False, True):
+                    with self.subTest(field=field, value=value, wrapped=wrapped):
+                        suite = f'<testsuite {field}="{value}"><testcase name="one"/></testsuite>'
+                        xml = f"<testsuites>{suite}</testsuites>" if wrapped else suite
+                        # [utest->req~ib-junit-completion~1]
+                        with self.assertRaises(CheckError):
+                            self.parse(xml)
 
     def test_suite_skip_summary_cannot_make_unexecuted_cases_look_passed(self):
         with self.assertRaisesRegex(CheckError, "skip count"):
