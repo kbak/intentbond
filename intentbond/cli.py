@@ -12,6 +12,7 @@ from .config import DEFAULT_SCOPE_PATH, LEGACY_SCOPE_PATH
 from .evidence import EXIT_CODES
 from .explain import explain, explain_many, render_context, render_explanation
 from .impact import impact, render_impact
+from .issue_recovery import prepare_issue
 from .oft import default_jar, install_jar
 from .recovery import active_recovery, check_recovery, prepare
 from .runner import check, verify
@@ -247,6 +248,18 @@ def parser():
         type=Path,
         help="New directory for originals and records (default: tool-managed Git metadata)",
     )
+    issue = commands.add_parser(
+        "recover-issue", help="Prepare and check a scoped Python proposal in an isolated draft"
+    )
+    issue.add_argument("--repo", type=Path, default=Path.cwd(), help="Use the committed HEAD")
+    issue.add_argument("--out", type=Path, required=True, help="New recovery bundle directory")
+    issue.add_argument("--name", required=True, help="Short lowercase requirement name")
+    issue.add_argument("--claim", required=True, help="Existing behavior inferred from the sources")
+    issue.add_argument("--implementation", required=True, metavar="PATH:LINE")
+    issue.add_argument("--test", required=True, metavar="PATH:LINE")
+    issue.add_argument("--oft-jar", type=Path, default=default_jar())
+    issue.add_argument("--java", default="java")
+    issue.add_argument("--run-tests", required=True, nargs=argparse.REMAINDER, metavar="ARG")
     recovering = commands.add_parser(
         "recover-check",
         help="Check proposed requirements, citations, links, and existing tests",
@@ -294,6 +307,10 @@ def parser():
             "--scope",
             type=Path,
             help=f"Trusted scope JSON (baseline commit default: {DEFAULT_SCOPE_PATH}, then legacy {LEGACY_SCOPE_PATH})",
+        )
+        command.add_argument(
+            "--scope-sha256",
+            help="Require the canonical scope digest retained by the caller at acceptance",
         )
         command.add_argument(
             "--base", help="Baseline commit/ref (default: merge base with the default branch)"
@@ -479,6 +496,24 @@ def main(argv=None):
             for command in result["commands"]:
                 print(f"- {command['name']}: {command['outcome']}")
             return {"passed": 0, "failed": 1, "error": 2}[result["status"]]
+        if args.action == "recover-issue":
+            result = prepare_issue(
+                args.repo,
+                args.out.resolve(),
+                args.name,
+                args.claim,
+                args.implementation,
+                args.test,
+                args.run_tests,
+                args.oft_jar,
+                args.java,
+            )
+            print(f"{result['status']}: {result['review']}")
+            if "checkpoint" in result:
+                print(f"Draft: {result['draft']} (comparison checkpoint {result['checkpoint']})")
+            for message in result["diagnostics"][:3]:
+                print(f"- {message}")
+            return EXIT_CODES[result["status"]]
         if args.action == "recover-check":
             if args.recovery is None:
                 repo = args.repo or Path(
@@ -529,6 +564,7 @@ def main(argv=None):
                 args.candidate,
                 args.evidence,
                 args.allow_pending_review,
+                scope_sha256=args.scope_sha256,
             )
             print(json.dumps(result, indent=2))
             return 0
@@ -547,6 +583,7 @@ def main(argv=None):
                 args.out,
                 args.oft_jar,
                 args.java,
+                scope_sha256=args.scope_sha256,
             )
         print(render_check(result, args.out))
         return EXIT_CODES[result["status"]]

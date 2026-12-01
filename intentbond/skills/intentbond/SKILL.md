@@ -29,7 +29,10 @@ scope edits and approval files cannot authorize themselves.
 Locate affected promises through headings, capability tables or targeted search.
 Read their full meaning and follow links back to intent and through design, code
 and assertions. When authoring intent or requirements, use the applicable section
-of [authoring guidance](references/requirements.md). If starting requirements and
+of [authoring guidance](references/requirements.md). For one Python issue on an unadopted committed checkout, use
+`ib recover-issue --help` to turn a source-backed claim and two declaration
+locations into a checked draft. Continue in its reported draft using the
+comparison checkpoint. For broader onboarding, if starting requirements and
 links are missing, use [baseline recovery](../recover-baseline/SKILL.md), then
 continue authorized implementation and review the combined change. Work on an
 adopted baseline does not repeat recovery.
@@ -78,6 +81,8 @@ Run the configured check on the completed candidate and after repairs:
 ib check --repo /path/to/repo --base STARTING_COMMIT --out /path/to/new-evidence
 ```
 
+Use the caller's `--scope-sha256` pin for check and verify when supplied.
+Report necessary scope expansions by path and reason for a separate decision.
 Add the caller's `--scope PATH` when supplied; the default candidate is `worktree`.
 `python -m intentbond` is equivalent. Each evidence directory must be new and
 outside the repository. The check runs configured tests; repeat them separately

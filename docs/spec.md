@@ -358,7 +358,7 @@ Ordinary checks and verification read `.intentbond/scope.json` from the resolved
 Recovery checks read the proposed policy from the recovery workspace. In each case,
 use the legacy root `scope.json` only when the namespaced path is absent. An invalid
 selected policy is an error. Candidate policy edits cannot change the baseline rules.
-An explicit `--scope` selects the supplied file as-is.
+An explicit `--scope` selects the supplied file as-is. For check and verify, a caller may pin the accepted canonical scope digest. A mismatch is an error before the check runs tracing or tests, or verification accepts evidence.
 
 Covers:
 - `intent~ib-review-decisions~1`
@@ -1516,5 +1516,15 @@ the assumptions used by Verus.
 
 Covers:
 - `intent~ib-trust-evidence~1`
+
+Needs: impl, utest
+
+### Prepare a scoped first change in a Python repository
+`req~ib-issue-recovery~1`
+
+From a committed unadopted source, the caller supplies an inferred behavior, distinct implementation and test declarations, and a test command. IntentBond prepares an isolated draft, source citations, scope and native coverage links. A comparison checkpoint must match the validated candidate and requires successful recovery checks. The proposal remains pending semantic review. Failures retain diagnostics and do not yield a usable checkpoint.
+
+Covers:
+- `intent~ib-adopt-existing-project~1`
 
 Needs: impl, utest

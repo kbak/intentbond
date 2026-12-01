@@ -15,6 +15,16 @@ becomes a baseline for checking future changes.
 The [concepts and result meanings](../intentbond/skills/intentbond/references/semantics.md)
 explain how source citations, approval, and test results differ.
 
+## First change to a Python project
+
+When one existing requirement has a known implementation and regression test,
+use the [issue-scoped command](contract.md#issue-scoped-python-recovery).
+Point it at the original declaration lines and supply the project's focused test
+command. The resulting draft has its own Git comparison checkpoint, and the
+review records retain both source locations. Its command-exit test result does
+not attribute execution to an individual assertion. Broader onboarding can use
+the workflow below.
+
 ## Start with your coding agent
 
 Give the agent the [existing-project skill](../intentbond/skills/recover-baseline/SKILL.md)

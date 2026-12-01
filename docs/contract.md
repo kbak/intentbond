@@ -312,6 +312,16 @@ change it, not its directory. Changes to the approved scope require authorizatio
 and a fresh check. OFT's `Status: approved` and files written by the candidate
 do not grant that authorization.
 
+A controller can retain the accepted baseline commit and the canonical scope
+digest from its own accepted check (`predicate.scope.sha256` in `evidence.json`).
+Pass that commit with `--base` and the digest with `--scope-sha256` to both
+`ib check` and `ib verify`. The digest binds the parsed policy, including the
+test command. JSON whitespace and key order may vary. A changed policy fails
+before tracing or test execution. Have the controller supply these arguments
+independently of the candidate. Record paths outside the accepted tracing
+inputs and the reason for any proposed expansion alongside the functional
+test result. Only a separately accepted policy gets a new pin.
+
 Unknown fields, duplicate JSON keys, invalid types, and unsupported schema
 versions are errors. Both versions must pass tracing and configured coverage
 checks. Validate a baseline's tests with base equal to candidate; subsequent
@@ -650,3 +660,22 @@ the inline ID with prose such as “Example:”; a line starting with a backtick
 can be an OFT declaration even when followed by a sentence. IntentBond diagnoses
 those imported lines before tests without rewriting OFT's grammar. Historical
 recovery inventory still records them for explicit identity reconciliation.
+
+### Issue-scoped Python recovery
+
+For an initial change on a repository without a checking scope, select an existing
+behavior that the change interacts with. Give `ib recover-issue` a short
+`--name`, a single-line `--claim`, and `--implementation path:line` and
+`--test path:line` pointing at UTF-8 Python function or class declarations in
+distinct files at committed HEAD. Supply a new `--out` directory and finish with
+`--run-tests` followed by the project's test command and arguments. The command
+runs against the disposable candidate, with the runner's command-exit checking
+and a 120-second timeout. Its dependencies must be available there.
+
+The bundle retains the original snapshot, the citations and the native recovery
+review. A successful proposal returns exit 4 and an isolated draft with a
+comparison commit identified in `issue-result.json`. Use that draft and commit for
+authorized subsequent edits and ordinary checks. The recovered claim remains
+inferred until the caller reviews it. Existing uncommitted source changes are
+outside this HEAD-based proposal. Use full recovery for broader scopes or
+different languages, and ordinary maintenance for an accepted baseline.

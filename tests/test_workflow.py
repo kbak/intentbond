@@ -13,7 +13,7 @@ from pathlib import Path
 from unittest.mock import patch
 
 from intentbond.cli import main
-from intentbond.common import CheckError, digest, read_json, run, write_json
+from intentbond.common import CheckError, canonical, digest, read_json, run, write_json
 from intentbond.evidence import statement
 from intentbond.oft import default_jar, validate_jar
 from intentbond.runner import check, verify
@@ -227,6 +227,39 @@ class WorkflowTests(WorkflowFixture):
         self.assertIn("must retain Needs: utest", stdout)
         evidence = Path(stdout.splitlines()[0].split(": ", 1)[1])
         self.assertEqual(read_json(evidence.parent / "scope.json"), read_json(self.scope))
+
+    def test_caller_pins_accepted_scope_for_check_and_verify(self):
+        # [utest->req~ib-policy-source~2]
+        original = read_json(self.scope)
+        pin = digest(canonical(original))
+        policy = self.repo / ".intentbond/scope.json"
+        policy.write_text(json.dumps(original, indent=4))
+        args = ["--base", self.base, "--scope-sha256", pin]
+        result = self.root / "pinned"
+        code, stdout, stderr = self.run_cli("check", "--out", str(result), *args)
+        self.assertEqual(code, 0, (stdout, stderr))
+        evidence = str(result / "evidence.json")
+        code, stdout, stderr = self.run_cli(
+            "verify", "--evidence", evidence, "--scope", str(policy), *args
+        )
+        self.assertEqual(code, 0, (stdout, stderr))
+
+        original["inputs"].append("new-area")
+        write_json(policy, original)
+        refused = self.root / "refused"
+        code, stdout, stderr = self.run_cli(
+            "check", "--out", str(refused), "--scope", str(policy), *args
+        )
+        self.assertEqual(code, 2, (stdout, stderr))
+        self.assertIn("pinned accepted scope", stdout)
+        self.assertEqual(
+            read_json(refused / "evidence.json")["predicate"]["tests"]["status"], "not_run"
+        )
+        code, stdout, stderr = self.run_cli(
+            "verify", "--evidence", evidence, "--scope", str(policy), *args
+        )
+        self.assertEqual(code, 2, (stdout, stderr))
+        self.assertIn("pinned accepted scope", stderr)
 
     def test_cli_branch_default_includes_commits_and_edits_using_original_scope(self):
         self.git("checkout", "-qb", "topic")

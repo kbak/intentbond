@@ -31,8 +31,26 @@ def source_digest():
     )
 
 
+def _accepted_scope(repo, base_commit, scope_path, expected_sha256):
+    scope = (
+        load_scope(scope_path) if scope_path is not None else load_baseline_scope(repo, base_commit)
+    )
+    if expected_sha256 is not None and digest(canonical(scope)) != expected_sha256:
+        raise CheckError("Selected policy differs from the pinned accepted scope")
+    return scope
+
+
 def check(
-    repo_path, scope_path, base_ref, candidate_ref, out, jar, java="java", *, preflight=False
+    repo_path,
+    scope_path,
+    base_ref,
+    candidate_ref,
+    out,
+    jar,
+    java="java",
+    *,
+    preflight=False,
+    scope_sha256=None,
 ):
     out = out.resolve()
     if out.is_relative_to(repo_path.resolve()):
@@ -67,11 +85,7 @@ def check(
         repo = repository(repo_path)
         base_ref = resolve_commit(repo, base_ref)
         # [impl->req~ib-policy-source~2]
-        scope = (
-            load_scope(scope_path)
-            if scope_path is not None
-            else load_baseline_scope(repo, base_ref)
-        )
+        scope = _accepted_scope(repo, base_ref, scope_path, scope_sha256)
         scope_sha256 = digest(canonical(scope))
         evidence["scope"] = {"name": scope["name"], "sha256": scope_sha256, "configuration": scope}
         write_json(out / "scope.json", scope)
@@ -188,7 +202,14 @@ def check(
 
 # [impl->req~ib-evidence-verification~1]
 def verify(
-    repo_path, scope_path, base_ref, candidate_ref, evidence_path, allow_pending_review=False
+    repo_path,
+    scope_path,
+    base_ref,
+    candidate_ref,
+    evidence_path,
+    allow_pending_review=False,
+    *,
+    scope_sha256=None,
 ):
     evidence = read_statement(read_json(evidence_path))
     if (
@@ -244,9 +265,7 @@ def verify(
     repo = repository(repo_path)
     base_commit = resolve_commit(repo, base_ref)
     # [impl->req~ib-policy-source~2]
-    scope = (
-        load_scope(scope_path) if scope_path is not None else load_baseline_scope(repo, base_commit)
-    )
+    scope = _accepted_scope(repo, base_commit, scope_path, scope_sha256)
     if scope["tests"].get("format", "junit") == "junit":
         required.add("tests.xml")
     if "cargo_build" in scope["tests"]:
