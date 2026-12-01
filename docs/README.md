@@ -11,6 +11,7 @@ Start with the [README](../README.md) for installation and a first check.
 
 ## Guides
 
+- [Check a pull request with GitHub Actions](github-actions.md) — compare explicit commits and show changes that need semantic review.
 - [Assurance assessment](assurance.md) — optional shared contracts for manual, CI, and factory workflows.
 
 - [Recover a baseline](recovery.md) — document an existing project and review the proposal.

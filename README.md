@@ -150,7 +150,8 @@ another baseline. Each run saves results in a fresh temporary directory; use
 `--out /path/to/check-1` to choose a new directory outside the project.
 
 See the [command reference](docs/contract.md#check-and-verify-inputs) for defaults
-and source-capture details.
+and source-capture details. To check pull requests, copy the
+[GitHub Actions workflow](docs/github-actions.md).
 
 ## Understand and review the result
 
