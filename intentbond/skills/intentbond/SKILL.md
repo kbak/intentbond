@@ -75,7 +75,12 @@ no longer hold.
 
 ## Check and hand off
 
-Run the configured check on the completed candidate and after repairs:
+When the controller owns the remaining validation, stop once the patch is
+reviewable and your focused checks have finished. Hand off that exact patch
+with a brief summary of the fix, what passed or failed, and what remains open.
+The controller runs the remaining checks on that patch.
+
+Otherwise, run the configured check on the completed candidate and after repairs:
 
 ```sh
 ib check --repo /path/to/repo --base STARTING_COMMIT --out /path/to/new-evidence
