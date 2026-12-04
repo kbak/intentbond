@@ -775,6 +775,11 @@ Existing assertions: [test_citations_cannot_be_invented_or_self_supporting](../t
 
 Outside selected editable specification documents, recovery permits only standalone coverage-comment changes and preserves existing files and modes. It rejects added executable tests as historical evidence. Specification rewrites require cited document-change records.
 
+For Python and Lean, removed and added annotation lines must be actual comments
+in their respective source versions. Lean permits adding or removing standalone
+`--` coverage comments, including `proof` links, while preserving theorem
+statements, proof bodies and annotation-looking text inside literals.
+
 Covers:
 - `intent~ib-adopt-existing-project~1`
 
@@ -784,9 +789,9 @@ Documentation: [intentbond/skills/recover-baseline/references/recovery.md](../in
 
 Implementation: [intentbond/recovery.py](../intentbond/recovery.py).
 
-Existing assertions: [test_logic_or_document_changes_are_not_hidden_by_recovery](../tests/test_recovery.py); [test_new_tests_cannot_manufacture_existing_evidence](../tests/test_recovery.py); [test_unstructured_readme_can_be_rewritten_with_original_citations](../tests/test_recovery_documents.py); [test_recovery_rejects_changed_string_contents_but_accepts_comment_changes](../tests/test_python_annotations.py); [test_review_only_markdown_does_not_grant_recovery_rewrite_permission](../tests/test_annotation_diagnostics.py).
+Existing assertions: [test_logic_or_document_changes_are_not_hidden_by_recovery](../tests/test_recovery.py); [test_new_tests_cannot_manufacture_existing_evidence](../tests/test_recovery.py); [test_unstructured_readme_can_be_rewritten_with_original_citations](../tests/test_recovery_documents.py); [test_recovery_rejects_changed_string_contents_but_accepts_comment_changes](../tests/test_python_annotations.py); [Lean annotation edits and both recovery modes](../tests/test_lean_recovery.py); [test_review_only_markdown_does_not_grant_recovery_rewrite_permission](../tests/test_annotation_diagnostics.py).
 
-Evidence limit: Python annotation-looking string contents remain protected. Review-only Markdown does not gain specification rewrite permission. Other languages and executable Markdown still need contextual review; comment edits can change source line numbers.
+Evidence limit: Python and Lean annotation-looking string contents remain protected. Lean uses the same lexical boundary as its import adapter, not an extensible parser or proof checker. Review-only Markdown does not gain specification rewrite permission. Other languages and executable Markdown still need contextual review; comment edits can change source line numbers.
 
 ### Account for changed original requirement identities
 `req~ib-recovery-lineage~1`
