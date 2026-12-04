@@ -23,6 +23,7 @@ from .common import (
     write_json,
 )
 from .config import DEFAULT_SCOPE_PATH, LEGACY_SCOPE_PATH, load_scope
+from .lean_comments import comment_lines as lean_comment_lines
 from .oft import export_items, import_items
 from .python_comments import comment_lines
 from .recovery_report import render_review
@@ -445,6 +446,7 @@ COMMENT_PREFIXES = {
     ".kt": "//",
     ".swift": "//",
     ".sql": "--",
+    ".lean": "--",
 }
 ITEM_ID = r"[A-Za-z]+~[A-Za-z0-9][A-Za-z0-9_.-]*~[0-9]+"
 TAG = r"\[[A-Za-z]+->" + ITEM_ID + r"\]"
@@ -472,10 +474,11 @@ def annotation_changes_only(path, before, after, *, specification=False):
         right = io.StringIO(after.decode("utf-8"), newline="").readlines()
     except UnicodeDecodeError:
         return False
-    if suffix == ".py":
+    comment_reader = {".py": comment_lines, ".lean": lean_comment_lines}.get(suffix)
+    if comment_reader is not None:
         try:
-            _, left_comments = comment_lines(before, path)
-            _, right_comments = comment_lines(after, path)
+            _, left_comments = comment_reader(before, path)
+            _, right_comments = comment_reader(after, path)
         except CheckError:
             return False
     deletion_pattern = r"\s*<!--\s*" + TAG + r"\s*-->\s*" if specification else pattern
@@ -484,7 +487,7 @@ def annotation_changes_only(path, before, after, *, specification=False):
     ).get_opcodes():
         if kind == "equal":
             continue
-        if suffix == ".py" and (
+        if comment_reader is not None and (
             not all(row + 1 in left_comments for row in range(a, b))
             or not all(row + 1 in right_comments for row in range(j, k))
         ):

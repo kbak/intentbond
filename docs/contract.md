@@ -234,6 +234,9 @@ in exports. Unterminated lexical boundaries fail with their source location;
 ignored valid Lean coverage tags fail before test execution. Source snapshots
 and executed files remain unchanged. Parser-directed/custom string syntax is
 outside this lexical adapter's contract; no Lean parser or kernel is invoked.
+Recovery reuses this reader on both source versions to permit standalone `--`
+coverage-comment additions and removals. Theorem statements, proof bodies and
+tag-shaped text inside literals remain protected from recovery edits.
 
 The reuse boundary is deliberate: OFT 4.9.0 supplies tag parsing and tracing but
 does not select `.lean`; its native extension aliases alone would count strings

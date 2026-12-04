@@ -218,11 +218,16 @@ separately; never promote an item to approved to change a coverage label.
 Add `# [impl->req~session-expiration~1]` and
 `# [utest->req~session-expiration~1]` as separate lines beside Python behavior
 and assertions. Use `//` for JS/TS (including `.mjs`, `.cjs`, `.jsx`, and `.tsx`),
-Java/C/C++/Go and `--` for SQL. Outside editable specification documents, only
+Java/C/C++/Go and `--` for SQL and Lean. In Lean, use a standalone comment such
+as `-- [proof->req~session-expiration~1]` beside an existing theorem.
+Outside editable specification documents, only
 simple short coverage-tag comments may change; ordinary OFT checking supports
 the wider OFT language. Review that comments are interpreted correctly in
-context. Python import and recovery edit checks recognize actual comment tokens;
-tag-shaped text inside multiline strings or docstrings is not an annotation.
+context. Python and Lean recovery edit checks reuse their import comment readers
+on both source versions; tag-shaped text inside strings is not an annotation.
+Lean recovery accepts standalone `--` coverage comments; block-comment import
+support does not permit block-comment rewrites during recovery. Keep theorem
+statements and proof bodies unchanged.
 Other languages retain native OFT recognition. Do not change other existing source/test
 lines, even whitespace. Executable Markdown, doctests and test fixtures need the
 same behavioral protection; do not classify them as editable specifications.
