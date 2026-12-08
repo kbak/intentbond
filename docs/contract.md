@@ -682,3 +682,13 @@ authorized subsequent edits and ordinary checks. The recovered claim remains
 inferred until the caller reviews it. Existing uncommitted source changes are
 outside this HEAD-based proposal. Use full recovery for broader scopes or
 different languages, and ordinary maintenance for an accepted baseline.
+
+### Bend source annotations
+
+Selected `.bend` files use a comment-only import view with original paths and
+physical line numbers. The view recognizes `#` comments outside strings and
+character literals, including escaped quotes and multiline strings; invalid
+UTF-8 and unterminated literals fail closed. Source bytes remain unchanged.
+Missing targets, stale revisions and ignored valid tags remain errors. Projects
+must run their own Bend verification command: trace tags neither execute proofs
+nor establish their soundness. See the [Bend annotation requirement](spec.md#import-bend-annotations-from-comments-with-original-locations).

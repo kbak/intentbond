@@ -1533,3 +1533,29 @@ Covers:
 - `intent~ib-adopt-existing-project~1`
 
 Needs: impl, utest
+
+### Import Bend annotations from comments with original locations
+`req~ib-bend-annotations~1`
+
+For selected UTF-8 Bend 2 files, import OFT coverage tags from actual `#` line
+comments, excluding double-quoted strings and single-quoted character literals.
+Respect escaped delimiters and multiline strings. Preserve original relative
+`.bend` paths, LF/CRLF physical line numbers and source bytes. Reject invalid
+UTF-8 and unterminated quoted boundaries with source locations; diagnose valid
+comment tags omitted by the importer before tests. Existing missing/stale-link,
+trace-exclusion and symlink rules still apply. This adapter does not run Bend,
+validate its grammar, or establish that a `proof` tag denotes a checked theorem.
+Recovery annotation editing is outside this contract.
+
+Covers:
+- `intent~ib-preserve-purpose~1`
+- `intent~ib-trust-evidence~1`
+
+Needs: impl, utest
+
+Implementation: [Bend comment view](../intentbond/bend_comments.py) and
+[OFT adapter](../intentbond/oft.py). Assertions: [Bend annotation tests](../tests/test_bend_annotations.py).
+The lexical boundary follows Bend 2's `parse_skip`, `parse_char` and quoted
+`parse_term_base` cases at
+[bendlang/bend 7ac3ae5](https://github.com/bendlang/bend/blob/7ac3ae514b9b3f7caf9ba579e3a3fab012072554/bend2/bend.ts).
+This independent scanner does not copy the upstream implementation.
