@@ -42,6 +42,19 @@ Review accounting must not become an alternative store of traceability links.
 
 ## Intended outcomes
 
+### Discover the promises that matter before implementing them
+`intent~ib-discover-promises~1`
+
+I want help identifying consequential unresolved requirements through small cases
+where plausible interpretations differ. I want to make a few useful decisions,
+retain uncertainty and competing priorities, and resume later without losing
+the meaning or provenance of earlier answers. Proposed wording should fit the
+project's existing documents and review process.
+
+Needs: req
+
+Source: [requirement discovery](discovery.md).
+
 ### Keep the user's purpose connected to the software
 `intent~ib-preserve-purpose~1`
 

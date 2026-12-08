@@ -48,6 +48,9 @@ need a decision through the caller's existing process.
 
 Use additional guidance for the work it covers:
 
+- **Discover unresolved requirements:** use the optional
+  [example-driven elicitation workflow](../discover-requirements/SKILL.md).
+
 - **Discover or substantively review properties:** use the
   [discovery pass](../property-testing/SKILL.md#discover-and-review-properties).
 - **Translate or change a promise:** use shared

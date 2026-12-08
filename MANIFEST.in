@@ -6,6 +6,7 @@ prune docs/presentations
 recursive-include examples *.md *.json *.py *.js *.hs *.sh *.ini *.in *.txt *.als .gitignore
 recursive-include tests *.py
 recursive-include scripts *.py
+recursive-include scripts/chopin *.ts
 recursive-include .github/workflows *.yml
 recursive-include requirements *.in *.txt
 recursive-include examples/rust-execution *.rs Cargo.toml Cargo.lock

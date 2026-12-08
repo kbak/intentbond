@@ -43,6 +43,17 @@ without changing native check/verify or repair semantics. Its exits are 0 for
 completed finite no-difference, 1 for a completed regression result, 2 for invalid
 inputs and 5 for unresolved execution. It grants no semantic approval.
 
+### Optional requirement discovery
+
+The optional [requirement-discovery workflow](discovery.md) uses
+`ib discover OP --repo REPOSITORY --state EXTERNAL_DIRECTORY [--input JSON_FILE]`.
+It reads one JSON request (stdin when omitted) and returns a JSON result. `serve`
+instead serves the same operations as a stdio MCP tool. Successful requests exit
+zero; invalid CLI/session input exits two. MCP operation errors are tool results
+with `isError`. The provisional session schema is version 1. Discovery records
+are advisory and separate from check evidence and acceptance; no formal tool is
+required for discovery.
+
 ### Optional formal commands
 
 | Command | Required arguments | Result |

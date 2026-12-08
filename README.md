@@ -25,6 +25,11 @@ aligned as software evolves.
 
 ## How it works
 
+To discover unclear promises before implementation, use the optional
+[requirement-discovery workflow](docs/discovery.md). It combines bounded,
+example-driven conversations with resumable sessions and review-only requirement
+patches, using Chopin's native Planner for the browser interface.
+
 IntentBond supports four activities throughout development:
 
 - **Connect:** link intent and requirements to implementation, tests, and evidence.
