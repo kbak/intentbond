@@ -65,6 +65,17 @@ def parser():
     )
     root.add_argument("--version", action="version", version=__version__)
     commands = root.add_subparsers(dest="action", required=True)
+    discovering = commands.add_parser(
+        "discover", help="Record requirement decisions and propose reviewable specification updates"
+    )
+    from .discovery import OPERATIONS
+
+    discovering.add_argument("operation", choices=(*OPERATIONS, "serve"))
+    discovering.add_argument("--repo", type=Path, default=Path.cwd())
+    discovering.add_argument(
+        "--state", type=Path, required=True, help="Session directory outside source"
+    )
+    discovering.add_argument("--input", type=Path, help="Operation JSON; stdin when omitted")
     comparing = commands.add_parser(
         "compare-python", help="Compare explicitly preserved Python behavior with a pinned baseline"
     )
@@ -342,6 +353,19 @@ def parser():
 def main(argv=None):
     args = parser().parse_args(argv)
     try:
+        if args.action == "discover":
+            from .common import parse_json, read_json
+            from .discovery import execute
+            from .discovery_mcp import serve
+
+            if args.operation == "serve":
+                if args.input:
+                    raise CheckError("serve reads MCP messages from stdin, not --input")
+                serve(args.repo, args.state)
+            else:
+                data = read_json(args.input) if args.input else parse_json(sys.stdin.read())
+                print(json.dumps(execute(args.repo, args.state, args.operation, data), indent=2))
+            return 0
         if args.action == "compare-python":
             from .python_compare import EXIT_CODES as comparison_codes
             from .python_compare import compare_python

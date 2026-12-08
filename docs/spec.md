@@ -96,6 +96,7 @@ also identifies deferred areas and evidence limits. All IDs use
 
 | Capability | Requirements | Boundary or review focus |
 | --- | --- | --- |
+| Requirement discovery | discovery-state, discovery-reconcile, discovery-proposal, discovery-chopin, discovery-interface | Optional sessions, native cards and proposed patches; no automatic semantic acceptance. |
 | Baseline and policy | policy-source, baseline-selection | External-policy trust; further ambiguous-merge-base and schema cases. |
 | Tracing and revisions | coverage, revision-policy, empty-scope, python-annotations, lean-annotations | Python and Lean comment views preserve source locations; other languages keep OFT recognition. |
 | Source capture | source-identity, safe-symlinks, source-stability | Preserve exclusions and the change-then-restore observation limit. |
@@ -131,6 +132,117 @@ ways to strengthen their coverage.
 | recovery-citations, recovery-lineage | Exact citation and original-ID accounting regressions. | High: inspect the map for omitted exceptions, combined clauses and unjustified links; automation cannot perform this semantic review. |
 
 ## Requirements
+
+### Preserve optional discovery sessions
+`req~ib-discovery-state~1`
+
+An optional external JSON session must retain a goal/cluster, advisory decision
+budget, stable decision IDs, distinguishing cases, alternatives and consequences,
+assumptions, dependencies, source references, answers, rationale and reported
+provenance. Keep observed behavior, inferred intent and reported accepted promises
+distinct; retain modality and per-stakeholder preference order, ties and unknown
+comparisons separately from hard constraints. Preserve conflicting answers until
+explicit resolution. Support proposed, unresolved, settled, deferred, superseded
+and reopened states, and retain definition/answer/event history across resumption.
+Mutations must reject stale revisions and conflicting event reuse; exact replay
+must not duplicate an answer. Failed operations must leave stored state intact.
+
+Covers:
+- `intent~ib-discover-promises~1`
+
+Needs: impl, utest
+
+Implementation: [discovery.py](../intentbond/discovery.py).
+Assertions: [test_discovery.py](../tests/test_discovery.py).
+Documentation: [discovery](discovery.md) and [elicitation skill](../intentbond/skills/discover-requirements/SKILL.md).
+
+### Reconcile decisions against current sources
+`req~ib-discovery-reconcile~1`
+
+Bind a decision to whole UTF-8 files or declared Markdown requirement sections
+and their contents; allow missing files for projects without documents. Reading
+a session must expose changed bindings and reopen affected decisions and settled
+dependents, preserving independently bound settlements. Editing the case,
+assumptions, alternatives or dependencies must not inherit settlement. Rebinding
+requires a fresh answer; a previously imported saved snapshot cannot establish
+settlement of the changed definition. This is read-time detection, not a watcher.
+
+Covers:
+- `intent~ib-discover-promises~1`
+- `intent~ib-preserve-purpose~1`
+
+Needs: impl, utest
+
+Implementation: [discovery.py](../intentbond/discovery.py), [discovery_chopin.py](../intentbond/discovery_chopin.py).
+Assertions: [test_discovery.py](../tests/test_discovery.py).
+Documentation: [session operations](../intentbond/skills/discover-requirements/references/session.md).
+
+### Propose requirement changes without granting acceptance
+`req~ib-discovery-proposal~1`
+
+For selected current settled decisions whose dependencies are also settled,
+generate a review-only patch replacing exact unique text within linked source
+sections/files, or creating a linked missing document. Retain the source and
+decision bindings with the proposal. Never write repository sources or grant
+approval through discovery operations. A recap must expose effective status,
+stale sources, conflicts, blocked dependencies, budget and the next eligible
+decision. These records are advisory; maintained project documents retain
+authoritative promises. Semantic fidelity of proposed text requires review.
+
+Covers:
+- `intent~ib-discover-promises~1`
+- `intent~ib-review-decisions~1`
+
+Needs: impl, utest
+
+Implementation: [discovery.py](../intentbond/discovery.py).
+Assertions: [test_discovery.py](../tests/test_discovery.py).
+Documentation: [discovery](discovery.md).
+
+### Reuse native Chopin decisions
+`req~ib-discovery-chopin~1`
+
+Import one native single-question card from canonical read_plan Questionnaire
+markup or a structured DecisionSnapshot, binding document/card identity and
+document revision to an IntentBond decision. Require the registered question
+and selected alternative to agree; preserve the imported source and attribution.
+Reject stale/conflicting revisions, mismatched identity and structured answered
+snapshots marked paused or draft-in-progress. Repeated snapshots must not duplicate
+answers or undo local deferral. Preserve reopening history; uncertainty, written
+answers without explicit interpretation and cancellation must not become agreement.
+Account attribution must not be represented as independently verified human input.
+Native UI lifecycle and draft handling remain Chopin's responsibility; importing
+does not edit cards or accept specification changes.
+
+Covers:
+- `intent~ib-discover-promises~1`
+- `intent~ib-review-decisions~1`
+
+Needs: impl, utest
+
+Implementation: [discovery_chopin.py](../intentbond/discovery_chopin.py).
+Assertions: [test_discovery.py](../tests/test_discovery.py).
+Documentation: [native Planner workflow](../intentbond/skills/discover-requirements/references/chopin.md).
+
+### Expose discovery through CLI and native Planner tooling
+`req~ib-discovery-interface~1`
+
+Expose the same optional session operations through `ib discover` with JSON
+input/output and a newline-delimited stdio MCP tool configured for a fixed
+repository and external state directory. Provide initialization, tool discovery,
+structured results and recoverable tool errors. No solver or browser is required
+for the CLI. The packaged elicitation skill must be available with its session
+and native Chopin references. This interface does not attach external coding
+agents to Chopin or provide a new UI.
+
+Covers:
+- `intent~ib-discover-promises~1`
+
+Needs: impl, utest
+
+Implementation: [cli.py](../intentbond/cli.py), [discovery_mcp.py](../intentbond/discovery_mcp.py).
+Assertions: [test_discovery.py](../tests/test_discovery.py).
+Documentation: [discovery](discovery.md).
 
 ### Expose review observations without inferring completeness
 `req~ib-review-observations~1`
