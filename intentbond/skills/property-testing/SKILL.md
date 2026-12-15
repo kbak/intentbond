@@ -57,9 +57,16 @@ For each selected obligation, make the following concrete beside its existing ID
   dependency contracts and in-scope claims needing proof. Name the producers and
   consumers of the latter. Resolve circular dependencies with a joint invariant
   or induction; trusting a dependency does not prove its callers meet its contract.
+  Treat any unenforced precondition or "must" statement in code comments,
+  docstrings or dependency interfaces as an unverified premise until its
+  enforcement boundary (caller, component, or external system/protocol) is
+  verified or recorded as an explicit assumption or open question.
 
 Try to construct a system failure while all selected component properties hold.
-Use the resulting trace to repair the statement or expose a missing obligation.
+Do not stop inspecting an operation's unchecked caller inputs or external-system
+premises after finding a single local defect; evaluate trust-boundary premises
+independently of local control-flow or arithmetic bugs. Use the resulting trace
+to repair the statement or expose a missing obligation.
 Classify a hypothetical counterimplementation, observed behavior, disputed
 requirement and validated defect separately. A proposed check is not execution
 evidence; record actual methods, results and limits independently of approval.

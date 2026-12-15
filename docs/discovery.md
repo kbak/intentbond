@@ -2,11 +2,13 @@
 
 Use the packaged
 [discover-requirements skill](../intentbond/skills/discover-requirements/SKILL.md)
-to settle ambiguous promises before implementation. It selects consequential
-questions, uses a small contrasting case, keeps hard constraints separate from
-preferences, and ends a bounded session with a recap and a reviewable proposal.
-The default is five substantive decisions in one cluster; this is adjustable,
-not a universal cognitive limit. No solver or chosen formal language is required.
+to settle ambiguous promises, unenforced external-system premises, and unsettled
+stakeholder objections from informal notes before implementation. It selects
+consequential questions, uses a small contrasting case, keeps hard constraints
+separate from preferences, and ends a bounded session with a recap and a
+reviewable proposal. The default is five substantive decisions in one cluster;
+this is adjustable, not a universal cognitive limit. No solver or chosen formal
+language is required.
 
 For the browser workflow, use the
 [native Chopin setup and round trip](../intentbond/skills/discover-requirements/references/chopin.md).

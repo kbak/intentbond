@@ -4,8 +4,11 @@ description: Discover and clarify requirements with contrasting examples, bounde
 ---
 
 Help stakeholders discover the promises worth making. Reuse existing intent,
-requirements, incidents, decisions and evidence before asking anything. Follow the
-project's authoring conventions and the IntentBond
+requirements, incidents, decisions and evidence before asking anything. Sweep
+informal notes, inline comments and earlier stakeholder remarks too: when an
+unresolved question or dissenting objection was never explicitly settled in
+later code or specs, treat it as a candidate decision rather than obsolete
+noise. Follow the project's authoring conventions and the IntentBond
 [requirements guidance](../intentbond/references/requirements.md). No formal model
 is required; use concrete cases and natural-language promises until the project
 chooses a reasoning backend.
@@ -32,7 +35,11 @@ Retain each stakeholder's priorities and context; do not average disagreements.
 1. Ground the question in a real incident or supplied example when possible.
    Label a hypothetical case as hypothetical. Leave irrelevant details unspecified.
 2. Show the smallest case where plausible readings produce different outcomes.
-   State the goal, the consequence and the relevant source link beside it.
+   State the goal, the consequence and the relevant source link beside it. Also
+   surface unenforced preconditions or external-system assumptions in comments,
+   docstrings or dependency interfaces when violating the premise would break a
+   hard constraint or trust boundary (ask whether the external system actually
+   enforces it and what must happen if it does not).
 3. Offer neutral alternatives with their outcomes. Allow a written alternative,
    **depends**, **unsure**, and **defer**. Do not preselect or label a recommended
    policy before eliciting judgment unless the user asks for advice.
