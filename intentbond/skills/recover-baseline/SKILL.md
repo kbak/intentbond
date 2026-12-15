@@ -125,6 +125,18 @@ checked citations. Leave unanswered decisions open and continue the draft.
 When an inferred condition would exclude a plausible case, state the supported
 promise and leave that case open if the available evidence does not settle it.
 
+Check informal notes, inline comments and earlier stakeholder remarks in
+developer-supplied documents for unresolved questions or dissenting objections:
+verify whether later code or decisions actually settled each one rather than
+assuming later specs superseded it, and surface unsettled items in open_issues
+or as a question. Likewise, treat any precondition or "must" statement in code
+comments, docstrings or dependency interfaces that is not enforced in code as
+an unverified premise, not an established fact. Identify who is expected to
+enforce it (caller, this component, or an external system or protocol); when
+enforcement is delegated to an external system or lower-trust caller and cannot
+be verified from available evidence, record it as an explicit assumption or open
+question rather than silently inheriting it as a guarantee.
+
 Use the [property-testing workflow](../property-testing/SKILL.md), or its inline
 copy, for this discovery and handoff. During recovery, preserve executable tests,
 generators, dependencies and runner configuration. Do not install a new testing
@@ -136,7 +148,10 @@ traces. Apply it within the selected scope and session budget; record remaining
 in-scope obligations rather than shrinking a promise or claiming completeness.
 
 Within that same short pass, try to disprove a few broad or uncertain requirements:
-what option, input, platform or interaction could make the sentence false? Use
+what option, input, platform or interaction could make the sentence false? Do not
+stop auditing an operation's unchecked inputs or external-system premises after
+finding a single local implementation defect; check input-validation and
+trust-boundary assumptions independently of arithmetic or control-flow bugs. Use
 existing evidence first; a small temporary probe may resolve uncertainty without
 adding project tests or extending the session. For example, "dotenv values round-trip
 unchanged" may overstate evidence that escaping preserves text: subsequent

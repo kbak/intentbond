@@ -92,10 +92,12 @@ which missing tests would be most valuable.
 
 Use the [property discovery pass](property-testing.md#discover-properties-in-the-maintained-specification)
 to examine outcome handling, evidence for completion, assumptions retained across
-callbacks or retries, and obligations shared by producers and consumers. Give
-concrete violating and permitted behaviors for selected properties. Keep proposed
-interpretations and uncovered in-scope work explicit; a source citation or a
-long property list does not establish completeness.
+callbacks or retries, unenforced comment/interface premises, and obligations shared
+by producers and consumers. Give concrete violating and permitted behaviors for
+selected properties, without stopping premise checks after a first local defect,
+and surface unsettled stakeholder questions or objections from informal notes.
+Keep proposed interpretations and uncovered in-scope work explicit; a source
+citation or a long property list does not establish completeness.
 
 Preserve existing tests during this step so they remain evidence of the original
 behavior. After the requirements are reviewed, use the

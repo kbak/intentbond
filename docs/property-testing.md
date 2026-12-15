@@ -35,10 +35,13 @@ recovery records remain provenance, not a second authored specification.
 
 The skill's [discovery and review pass](../intentbond/skills/property-testing/SKILL.md#discover-and-review-properties)
 starts from the intended outcome, then examines boundary evidence, retained
-assumptions, successful and failed outcomes, and composition. For each selected
-property, give a violating trace and a permitted behavior; classify proposed
-meaning separately from observed behavior and established evidence. Record
-uninspected or uncovered work without claiming exhaustive coverage.
+assumptions, successful and failed outcomes, and composition—treating unenforced
+preconditions in comments, docstrings, or dependency interfaces as unverified
+premises rather than established guarantees. For each selected property, give a
+violating trace and a permitted behavior without stopping trust-boundary checks
+after a first local defect; classify proposed meaning separately from observed
+behavior and established evidence. Record uninspected or uncovered work without
+claiming exhaustive coverage.
 
 The shared [translation guidance](../intentbond/skills/property-testing/references/formalization.md)
 connects each selected promise's clauses to checks and records what remains
