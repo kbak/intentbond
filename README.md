@@ -183,6 +183,11 @@ Inspect a requirement and its links in saved evidence:
 ib explain 'req~session-expiration~1' --evidence /path/to/check/evidence.json
 ```
 
+For Python subsystems with sibling subclasses or handler families, optional
+read-only `ib peers` surfaces AST structural-peer asymmetries as inspection
+cues without modifying or executing source (see the
+[command contract](docs/contract.md#inspect-python-structural-peers)).
+
 Match a later commit to the source already checked:
 
 ```sh

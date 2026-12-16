@@ -123,6 +123,7 @@ process; this skill does not authorize publishing or acceptance.
 | --- | --- |
 | Tooling is unavailable | [Standalone setup](references/setup.md) |
 | Known IDs need context from saved evidence | [Explain linked context](references/development.md#saved-evidence-context) |
+| Python subclass or handler-family asymmetries need inspection | Run optional read-only `ib peers --help` on scoped `.py` files; syntactic cue only, never a proof or check gate |
 | Selecting review paths or revision enforcement | [Review policy](references/development.md#review-policy) |
 | A larger/interrupted review needs a resumable worklist | [Review worklists](references/development.md#review-worklists) |
 | Caller requests protected paths or retained regression obligations | [Optional change guard](references/development.md#optional-change-guard); freeze the authorized declaration before edits and retain its digest outside candidate control |

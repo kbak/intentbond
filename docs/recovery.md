@@ -96,6 +96,12 @@ callbacks or retries, unenforced comment/interface premises, and obligations sha
 by producers and consumers. Give concrete violating and permitted behaviors for
 selected properties, without stopping premise checks after a first local defect,
 and surface unsettled stakeholder questions or objections from informal notes.
+For Python subsystems with sibling subclasses or handler families, optional
+read-only [`ib peers`](contract.md#inspect-python-structural-peers) can surface
+structural peer asymmetries during the omissions pass without modifying source;
+verify reachability and callee behavior before treating a peer difference as a
+defect, and record unsettled discrepancies in `open_issues` with a contrasting
+case.
 Keep proposed interpretations and uncovered in-scope work explicit; a source
 citation or a long property list does not establish completeness.
 

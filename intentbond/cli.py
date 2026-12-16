@@ -14,6 +14,7 @@ from .explain import explain, explain_many, render_context, render_explanation
 from .impact import impact, render_impact
 from .issue_recovery import prepare_issue
 from .oft import default_jar, install_jar
+from .peers import analyze_peers, render_peers
 from .recovery import active_recovery, check_recovery, prepare
 from .runner import check, verify
 from .snapshot import git, resolve_commit
@@ -153,6 +154,35 @@ def parser():
     )
     impacting.add_argument("--oft-jar", type=Path, default=default_jar())
     impacting.add_argument("--java", default="java")
+    # [impl->req~ib-python-peer-inspection~1]
+    peering = commands.add_parser(
+        "peers",
+        help="Inspect Python AST structural peers and sibling asymmetries without modifying source",
+    )
+    peering.add_argument(
+        "paths",
+        nargs="*",
+        help="Repository-relative Python files or directories to inspect (default: .)",
+    )
+    peering.add_argument("--repo", type=Path, default=Path.cwd())
+    peering.add_argument(
+        "--focus",
+        action="append",
+        dest="focus",
+        help="Symbol name (method, class, Class.method, or path:Class.method); repeat for multiple",
+    )
+    peering.add_argument(
+        "--max-groups",
+        type=int,
+        default=14,
+        help="Maximum number of peer groups to report (default: 14)",
+    )
+    peering.add_argument("--format", choices=("text", "json"), default="text")
+    peering.add_argument(
+        "--compact",
+        action="store_true",
+        help="Show bounded peer and asymmetry excerpts in text; JSON remains complete",
+    )
     guarding = commands.add_parser("guard", help="Check declared requirement and edit preservation")
     guard_commands = guarding.add_subparsers(dest="guard_action", required=True)
     for verb in ("prepare", "check"):
@@ -450,6 +480,19 @@ def main(argv=None):
                 json.dumps(result, indent=2)
                 if args.format == "json"
                 else render_impact(result, compact=args.compact)
+            )
+            return 0
+        if args.action == "peers":
+            result = analyze_peers(
+                args.repo,
+                args.paths or None,
+                focus=args.focus,
+                max_groups=args.max_groups,
+            )
+            print(
+                json.dumps(result, indent=2)
+                if args.format == "json"
+                else render_peers(result, compact=args.compact)
             )
             return 0
         if args.action == "review":

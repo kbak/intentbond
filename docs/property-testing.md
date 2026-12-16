@@ -37,7 +37,11 @@ The skill's [discovery and review pass](../intentbond/skills/property-testing/SK
 starts from the intended outcome, then examines boundary evidence, retained
 assumptions, successful and failed outcomes, and composition—treating unenforced
 preconditions in comments, docstrings, or dependency interfaces as unverified
-premises rather than established guarantees. For each selected property, give a
+premises rather than established guarantees. For Python handler families or
+sibling subclass overrides, optional read-only
+[`ib peers`](contract.md#inspect-python-structural-peers) can highlight
+structural peer asymmetries as falsifiable hypotheses to verify against
+reachability, callee behavior and documented intent. For each selected property, give a
 violating trace and a permitted behavior without stopping trust-boundary checks
 after a first local defect; classify proposed meaning separately from observed
 behavior and established evidence. Record uninspected or uncovered work without

@@ -65,8 +65,13 @@ For each selected obligation, make the following concrete beside its existing ID
 Try to construct a system failure while all selected component properties hold.
 Do not stop inspecting an operation's unchecked caller inputs or external-system
 premises after finding a single local defect; evaluate trust-boundary premises
-independently of local control-flow or arithmetic bugs. Use the resulting trace
-to repair the statement or expose a missing obligation.
+independently of local control-flow or arithmetic bugs. For Python handler
+families, sibling subclass overrides or shared-helper callers, optional
+read-only `ib peers` can highlight structural sibling asymmetries as candidate
+hypotheses; verify whether a missing guard, conversion or error path on one
+sibling is reachable and consequential—rather than guaranteed by an infallible
+callee or intentional variant—before claiming a defect or universal property.
+Use the resulting trace to repair the statement or expose a missing obligation.
 Classify a hypothetical counterimplementation, observed behavior, disputed
 requirement and validated defect separately. A proposed check is not execution
 evidence; record actual methods, results and limits independently of approval.

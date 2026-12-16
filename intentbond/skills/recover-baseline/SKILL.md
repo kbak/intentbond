@@ -159,6 +159,17 @@ interpolation can change the loaded value. If the original docs promise the broa
 behavior, cite the contradiction in open_issues rather than silently narrowing it.
 For an inferred claim, state only the supported conditions and retain uncertainty.
 
+When recovering a Python subsystem with sibling subclasses, dispatch slots or
+prefix-dispatched handler families (such as `_print_*`, `_eval_*`, `visit_*` or
+`handle_*`), you may run the optional read-only `ib peers` command on the
+scoped files (with `--focus` for key symbols) to surface structural peer groups
+and sibling implementation asymmetries. Treat any peer-specific check, omission
+or exemption as a falsifiable assumption rather than an automatic defect or
+accepted rule: verify reachability, callee infallibility and documented intent
+before claiming a defect or narrowing a promise. When sibling peers diverge
+without documented rationale, record the discrepancy in `open_issues` with a
+concrete contrasting case rather than silently generalizing one peer's behavior.
+
 Split clauses when their origin, implementation or verification differs materially.
 A linked happy-path test must not hide an untested limit or another channel's
 behavior. Keep partial evidence in claim notes and unresolved obligations in

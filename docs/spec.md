@@ -104,6 +104,7 @@ also identifies deferred areas and evidence limits. All IDs use
 | Individual execution | execution-associations, required-execution | The scope does not require individual execution metadata. |
 | Evidence and review | evidence-verification, change-review, boundary-report, review-selection | Review fixtures without importing their illustrative requirements; producer trust remains external. |
 | Inspection and impact | explain-context, impact-report, draft-reporting | Draft/coverage/trace/review states stay separate; no review-time benefit measured. |
+| Python peer inspection | python-peer-inspection | Optional read-only Python AST cues for sibling methods, handlers, fields and callers; syntactic only, neither proof nor check gate. |
 | Development review | review-observations, review-worklist | Derived gaps and hubs, source-bound local progress; no additional approval authority. |
 | Change preservation | change-guard-policy, change-guard-preservation, change-guard-checks | Optional caller-pinned declaration; retained checks and protected paths, without semantic approval. |
 | Python behavioral comparison | python-comparison-policy, python-comparison-observations, python-comparison-retention | Optional preserved-output comparison against an accepted baseline; finite domains and trusted pure functions. |
@@ -1671,3 +1672,45 @@ The lexical boundary follows Bend 2's `parse_skip`, `parse_char` and quoted
 `parse_term_base` cases at
 [bendlang/bend 7ac3ae5](https://github.com/bendlang/bend/blob/7ac3ae514b9b3f7caf9ba579e3a3fab012072554/bend2/bend.ts).
 This independent scanner does not copy the upstream implementation.
+
+### Inspect Python structural peers without modifying source
+`req~ib-python-peer-inspection~1`
+
+Provide an optional read-only `ib peers` command that inspects selected UTF-8
+Python files and directories using Python's standard-library `ast` module
+without executing target code, modifying source, or adding runtime dependencies.
+Require canonical relative POSIX paths confined to the selected root; reject
+missing paths, path traversal, symlink parents, explicit symlink targets,
+invalid group bounds and selections with no Python files. During directory
+traversal, ignore `.git`, `.intentbond`, caches, virtual environments and build
+directories and skip symlinks without following aliases. Record per-file syntax
+or UTF-8 decoding errors in `unparsed_files` while analyzing valid sibling
+files; fail when every selected Python file fails to parse.
+
+Deterministically group parsed functions and methods into structural peer
+families (shared method slots with one-hop top-level delegates, prefix-dispatched
+handler families, sibling subclass overrides including class attributes on
+`__init__`, shared `self` field families and shared call targets), deduplicate
+near-identical peer sets, compute majority-vs-minority sibling asymmetries, and
+optionally filter to requested `--focus` symbols while reporting unmatched focus
+names. Emit deterministic text (including `--compact` summaries) and schema-1
+JSON outputs that retain explicit syntactic limits. Ordinary `ib check`,
+`ib verify`, recovery and review gates remain unchanged.
+
+Covers:
+- `intent~ib-understand-change~1`
+- `intent~ib-adopt-existing-project~1`
+
+Needs: impl, utest
+
+Implementation: [Python peer analyzer](../intentbond/peers.py) and
+[CLI](../intentbond/cli.py). Assertions: [Python peer tests](../tests/test_peers.py).
+Documentation: [command contract](contract.md#inspect-python-structural-peers),
+[recovery guide](recovery.md#identify-properties-and-missing-tests), and
+[property-testing guide](property-testing.md#discover-properties-in-the-maintained-specification).
+
+Evidence limit: AST peer groups and sibling asymmetries are syntactic inspection
+cues, not sound static analysis, complete call/type resolution, or proof of a
+defect. Dynamic dispatch, metaclass generation, runtime monkey-patching and
+definitions outside selected files are not resolved; callers must verify
+reachability, callee behavior and documented intent before acting on a cue.

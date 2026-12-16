@@ -20,6 +20,7 @@ scope, or check-evidence semantics below.
 | `ib verify` | `--evidence` | Matches saved evidence to the selected scope, base, and candidate. |
 | `ib explain` | Complete OFT item IDs and `--evidence` | Explains selected items from the retained OFT graph and check evidence. |
 | `ib impact` | `--evidence` | Compares retained declarations, links, and source-change categories; see [requirement evolution](requirement-granularity.md). |
+| `ib peers` | None; optional relative Python files/directories | Inspects Python AST structural peers and sibling asymmetries without modifying or executing source. |
 | `ib guard prepare` | `--base`, `--evidence`, `--declaration`, `--out` | Freezes caller-declared requirement changes, protected paths and retained checks outside source/evidence. |
 | `ib guard check` | `--evidence`, `--plan`, `--plan-sha256` | Matches source/policy and checks preservation; retains native failure or pending review. |
 | `ib compare-python` | `--policy`, `--policy-sha256`, `--out` | Compares preserved Python outputs with a pinned baseline and retains counterexamples. |
@@ -703,3 +704,59 @@ UTF-8 and unterminated literals fail closed. Source bytes remain unchanged.
 Missing targets, stale revisions and ignored valid tags remain errors. Projects
 must run their own Bend verification command: trace tags neither execute proofs
 nor establish their soundness. See the [Bend annotation requirement](spec.md#import-bend-annotations-from-comments-with-original-locations).
+
+### Inspect Python structural peers
+
+```sh
+ib peers src/pkg --focus Handler.run
+ib peers src/a.py src/b.py --format json
+ib peers --repo /path/to/project src --compact --max-groups 8
+```
+
+`ib peers` is an optional, read-only syntactic cue for Python codebases using
+Python's standard-library `ast` module. It does not require Git, Java, OFT or
+target test execution, never imports or runs target code, and never modifies the
+selected directory.
+
+- `--repo` selects the root directory (default: current directory).
+- Positional paths are canonical repository-relative POSIX paths to `.py` files
+  or directories (default: `.`). Absolute paths, `..`, `.git`, symlink parents,
+  explicit symlink targets and missing paths are rejected. Directory walks
+  expand `.py` files in sorted order, skip symlinks without following aliases,
+  and ignore `.git`, `.intentbond`, `__pycache__`, `.venv`, `venv`,
+  `.pytest_cache`, `.ruff_cache`, `.hypothesis`, `build`, `dist` and
+  `*.egg-info`.
+- `--focus SYMBOL` may be repeated to restrict peer groups to functions or
+  methods matching a class name, method/function name, qualified name
+  (`Class.method`) or `path:qualname`. Unmatched focus symbols are reported
+  explicitly rather than silently dropped.
+- `--max-groups N` bounds the number of reported peer groups (default: `14`;
+  must be at least `1`).
+- `--format` selects `text` (default) or `json`. `--compact` bounds peer and
+  asymmetry excerpts in text output while leaving JSON complete.
+
+Parsed functions and methods are grouped into deterministic structural families:
+`dispatch_slot_method_peers` (same method name across classes plus one-hop
+top-level delegates), `dispatch_family_peers` (sibling prefix-dispatched
+handlers such as `_print_*`, `_eval_*`, `visit_*`, `handle_*`, `do_*`,
+`parse_*`), `sibling_subclass_peers` (classes sharing a base class and method
+name, incorporating class attributes into `__init__`), `field_family` (methods
+referencing a shared `self.<attr>`), and `callers_of` (functions/methods
+calling a shared helper). Near-identical groups (subset with Jaccard similarity
+at least `0.9`) are deduplicated, and majority-vs-minority sibling asymmetries
+are ranked deterministically.
+
+Per-file `SyntaxError` or UTF-8 decoding failures are recorded in
+`unparsed_files` so valid sibling files remain inspectable. Exit `0` means
+successful inspection. Invalid arguments, unsafe/missing paths, selections with
+zero `.py` files, or selections where every `.py` file fails to parse return
+exit `2`.
+
+The provisional JSON schema `1` exposes `root`, `inputs`, `files_analyzed`,
+`unparsed_files`, `functions_parsed`, `focus_symbols`, `unmatched_focus`,
+`peer_groups` (each with `basis`, `root`, `total_family_size`, structured
+`peers` with `name`, `path`, `start_line`, `end_line` and `role`, plus
+`sibling_asymmetry`), and `limitations`. Results are advisory inspection cues
+only: they do not prove defects, establish completeness, or change `ib check`,
+`ib verify` or semantic review gates. See the
+[Python peer inspection requirement](spec.md#inspect-python-structural-peers-without-modifying-source).
