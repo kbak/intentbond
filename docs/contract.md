@@ -44,16 +44,29 @@ without changing native check/verify or repair semantics. Its exits are 0 for
 completed finite no-difference, 1 for a completed regression result, 2 for invalid
 inputs and 5 for unresolved execution. It grants no semantic approval.
 
-### Optional requirement discovery
+### Conversational requirement discovery
+
+`ib install-skill [--agent codex|claude|both]` links the packaged discovery
+skill into the selected user's agent skill directories (both by default).
+It is safe to repeat for the same installation and refuses conflicting entries.
+This explicit, local setup operation is separate from discovery and MCP.
 
 The optional [requirement-discovery workflow](discovery.md) uses
-`ib discover OP --repo REPOSITORY --state EXTERNAL_DIRECTORY [--input JSON_FILE]`.
-It reads one JSON request (stdin when omitted) and returns a JSON result. `serve`
+`ib discover OP [--repo REPOSITORY] [--state EXTERNAL_DIRECTORY] [--input JSON_FILE]`.
+The default repository is the current directory. The default state directory
+is under `$XDG_STATE_HOME/intentbond/discovery` (fallback `~/.local/state`
+for the state root), keyed by the resolved checkout path. Both agents use
+the same directory. Existing explicit directories still work. The CLI-only
+`list` operation returns summaries for the checkout without reading stdin.
+Each [session operation](../intentbond/skills/discover-requirements/references/session.md)
+reads one JSON request (stdin when omitted) and returns a JSON result. `serve`
 instead serves the same operations as a stdio MCP tool. Successful requests exit
 zero; invalid CLI/session input exits two. MCP operation errors are tool results
 with `isError`. The provisional session schema is version 1. Discovery records
-are advisory and separate from check evidence and acceptance; no formal tool is
-required for discovery.
+are advisory and separate from check evidence and acceptance. The chat skill
+uses a checkpoint of five and an explicit limit of seven. Legacy requests without
+a limit keep advisory budgets. Structured notes, explicit rejections and
+proposal record mappings are optional additions to the same session schema.
 
 ### Optional formal commands
 

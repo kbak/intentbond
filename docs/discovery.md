@@ -1,61 +1,74 @@
-# Discover requirements with examples
+# Discover requirements in Codex or Claude Code
 
-Use the packaged
-[discover-requirements skill](../intentbond/skills/discover-requirements/SKILL.md)
-to settle ambiguous promises, unenforced external-system premises, and unsettled
-stakeholder objections from informal notes before implementation. It selects
-consequential questions, uses a small contrasting case, keeps hard constraints
-separate from preferences, and ends a bounded session with a recap and a
-reviewable proposal. The default is five substantive decisions in one cluster;
-this is adjustable, not a universal cognitive limit. No solver or chosen formal
-language is required.
+After installing IntentBond in a persistent environment on your PATH, run
+`ib install-skill` once. This links the same
+[interview skill](../intentbond/skills/discover-requirements/SKILL.md) into
+[Codex](https://developers.openai.com/codex/skills/) (`~/.agents/skills`) and
+[Claude Code](https://code.claude.com/docs/en/skills) (`~/.claude/skills`).
+Use `--agent codex` or `--agent claude` for just one. The links follow upgrades
+in place. If you move the installation, remove only the old skill links you
+own before reinstalling. Existing independent skills are never overwritten.
 
-For the browser workflow, use the
-[native Chopin setup and round trip](../intentbond/skills/discover-requirements/references/chopin.md).
-Chopin provides the UI, card lifecycle and planning conversation. IntentBond
-provides source-bound session records and proposed changes to existing documents.
-The same [session operations](../intentbond/skills/discover-requirements/references/session.md)
-work through `ib discover` in ordinary conversation or a stdio MCP server.
+Open a new conversation in the checkout and describe a problem in your own
+words. For example, “Help me decide what should happen when the email service
+doesn't confirm sending a receipt.” No document title, special command, GitHub
+App, separate model credentials, browser or solver is required. You can also
+point an agent at the packaged skill directly.
 
-Decisions have stable IDs, cases, alternatives, consequences, assumptions,
-requirement/file references, dependencies, answers and history. Priorities are
-per stakeholder, with ordered groups, ties and unknown comparisons. Conflicting
-answers remain visible. Relevant edits reopen affected decisions; independent
-sections remain settled. Source binding detects edits when the session is read,
-not through a background watcher.
+## What to expect
 
-Settled discussion is distinct from accepting a specification change. Proposals
-contain a patch and source/answer bindings and never edit the checkout. Review
-the candidate wording, cases, preserved alternatives and trace links through
-the project's normal process. Accepted requirements remain authoritative in the
-maintained intent/specification documents; optional external session JSON retains
-history. Existing manual Markdown workflows are unchanged.
+The agent checks the project and previous decisions. It focuses on one goal
+and tells you the limit up front. A typical opening might look like this.
 
-Current limits: one repository per configured MCP server, simple single-question
-native cards, Markdown section or whole-file source binding, no push synchronization
-to Chopin, no solver, no authenticated proof of who supplied an imported answer,
-and no automatic semantic validation/application of proposed patches. See the
-skill references for setup, payloads, replay/conflict behavior and acceptance scope.
+> **Decision 1 of up to 7 · Missing confirmation**
+>
+> The buyer paid and the receipt may already have arrived. Today the shop
+> tries once more. How should it handle uncertain delivery?
+>
+> | Choice | Effect |
+> | --- | --- |
+> | A · Send again | The buyer might get two receipts. |
+> | B · Wait | The buyer might get none. |
+>
+> *Pick a letter or describe another rule. You can include a reason, say
+> you're unsure, or defer.*
 
-## Native acceptance check
+**One reply is enough.** A reply such as “Retry only if the email provider
+can suppress duplicates” is a conditional decision. The next relevant case
+could be a provider without that guarantee. The agent checks unresolved
+objections, hidden assumptions and the consequences of different answers.
+It prioritizes constraints and harm, then changes to the preferred design,
+dependencies and your effort. It never treats silence as acceptance.
 
-`scripts/check_chopin_discovery.py` runs a short browser scenario against the
-pinned upstream checkout, with its built web client and installed dependencies.
-Install the upstream Playwright Chromium browser and provide a disposable migrated
-PostgreSQL database. With Bun on PATH and IntentBond installed in the active Python
-environment:
+The agent can finish early. At five it wraps up unless a new case could
+materially change a rule. It can use two more decisions without another
+permission prompt, then recaps. Pause sooner at any time. An unresolved
+material question holds up only the affected proposal.
 
-```sh
-python scripts/check_chopin_discovery.py --chopin /path/to/chopin \
-  --database "$CHOPIN_TEST_DATABASE_URL" --out /path/to/new-acceptance-output
-```
+## Resume and review
 
-The check loads the packaged skill and MCP server in the real Atomic Planner,
-opens an anchored card for `req~ib-change-review~1`, saves in Chromium, imports
-the native read_plan projection, and produces a patch while the source stays
-unchanged. It then changes a disposable copy of the requirement, reopens the
-card through the browser, reloads the session and records a fresh answer while
-retaining the prior one. It uses scripted model responses and upstream test
-authentication; live model behavior and production OAuth are not covered.
-The runner temporarily stages its fixtures into upstream's e2e directory and
-restores any prior files afterward. Its output must be outside this repository.
+Ask either agent to continue a requirements interview in the same checkout.
+`ib discover list` finds local sessions. Both agents use the same per-checkout
+state by default. If a previous session used an explicit external directory,
+use that directory again with `--state`. A separate clone can use reviewed
+records from Git. Private session history stays on the original machine.
+If local persistence is unavailable, the agent gives a chat handoff and
+discloses that limitation.
+
+A recap distinguishes decisions, unanswered questions about current rules,
+and deferred opportunities. A relevant source change can reopen a settled
+decision and its dependents. Reconsidering a previously rejected alternative
+requires an explanation of what changed. The agent judges relevance and
+meaning. The CLI checks bindings, revisions, the declared interview limit and
+the structure of the handoff.
+
+The agent proposes a patch to the existing specification with acceptance
+examples and a separate Markdown decision record. See [this project's
+example](decisions/discovery.md). Check the proposed summaries, reasons and
+alternatives for accuracy and privacy. Never commit the private session JSON.
+A proposal remains local and review-only until someone applies it through
+the project's normal process. The discovery commands never modify the checkout.
+
+See the [session API](../intentbond/skills/discover-requirements/references/session.md)
+for CLI and stdio MCP payloads. The [Chopin adapter](../intentbond/skills/discover-requirements/references/chopin.md)
+remains available for existing installations and optional browser workflows.

@@ -51,6 +51,11 @@ retain uncertainty and competing priorities, and resume later without losing
 the meaning or provenance of earlier answers. Proposed wording should fit the
 project's existing documents and review process.
 
+I want to do this in the conversation where I already work. I want to know
+how many decisions to expect and to give a reason only when I have one.
+Someone reading the repository later should understand what changed, which
+ideas I ruled out and what remains open without access to the private chat.
+
 Needs: req
 
 Source: [requirement discovery](discovery.md).

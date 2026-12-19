@@ -48,8 +48,9 @@ need a decision through the caller's existing process.
 
 Use additional guidance for the work it covers:
 
-- **Discover unresolved requirements:** use the optional
-  [example-driven elicitation workflow](../discover-requirements/SKILL.md).
+- **Discover unresolved requirements:** use the
+  [example-driven interview](../discover-requirements/SKILL.md) directly in
+  the current Codex or Claude Code conversation. Reuse the project's session.
 
 - **Discover or substantively review properties:** use the
   [discovery pass](../property-testing/SKILL.md#discover-and-review-properties).
