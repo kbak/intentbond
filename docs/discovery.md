@@ -35,8 +35,9 @@ and tells you the limit up front. A typical opening might look like this.
 
 **One reply is enough.** A reply such as “Retry only if the email provider
 can suppress duplicates” is a conditional decision. The next relevant case
-could be a provider without that guarantee. The agent checks unresolved
-objections, hidden assumptions and the consequences of different answers.
+could be a provider without that guarantee. The agent checks cross-rule
+interactions, unresolved objections, hidden assumptions and the consequences
+of different answers.
 It prioritizes constraints and harm, then changes to the preferred design,
 dependencies and your effort. It never treats silence as acceptance.
 

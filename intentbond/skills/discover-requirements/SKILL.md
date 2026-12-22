@@ -37,9 +37,27 @@ carry outstanding work forward. Honor a shorter limit. Do not fill a quota.
 Prioritize hard constraints and potential harm, then changes to the preferred
 feasible design, dependencies unlocked and stakeholder effort. Preserve ties,
 unknown comparisons and each stakeholder's priorities. Never average disagreements.
-Read the recap and prior answers before choosing the next case. Check for a
-meaningful exception to a consequential rule before drafting it. A changed actor,
-time, permission or failure mode is often enough. Leave unaffected decisions alone.
+Read the recap and prior answers before choosing the next case.
+
+Before selecting the first question on a multi-rule area, privately scan the
+proposed change against existing requirements, trust boundaries and prior
+decisions (never dump an internal matrix into the reply). Explicitly check for:
+
+- **Cross-rule conflicts and bypass loopholes:** options that silently weaken an
+  existing gate, review requirement or baseline policy, or leave a gap through
+  omission, empty scope, optional metadata or permissive defaults.
+- **Lifecycle and state-transition edges:** partial edits, status downgrades,
+  stale evidence or source drift, cascading reopenings, and self-triggered loops
+  after applying a proposed change.
+- **Hidden scenario preconditions:** before asking a question, verify that an
+  unstated exception (such as a skipped check, draft item, stale dependency or
+  policy mismatch) cannot silently collapse or flip the advertised consequences;
+  state any load-bearing condition in the scenario or split it into its own
+  question.
+
+Check for a meaningful exception to a consequential rule before drafting it.
+A changed actor, time, permission or failure mode is often enough. Leave
+unaffected decisions alone.
 
 ## Present one decision and wait
 
@@ -86,8 +104,10 @@ before the next question. A decision settles discussion only.
 
 Only explicit exclusions are rejections. Merge equivalent ideas without
 collapsing meaningful differences. If verified circumstances warrant
-revisiting a rejection, explain the change and its impact. State the original
-reason if given, otherwise explicitly say it is unknown. Raise material changes
+revisiting a rejection, check that the change actually affects or invalidates
+any known original reason before interrupting, then explain the change and its
+impact. State the original reason if given, otherwise explicitly say it is
+unknown. Raise material changes
 now within the limit. Mention others in the recap. Keep the prior decision
 in force until explicitly changed. Never repeat a rejected suggestion just
 because it is available. Reconcile stale sources and dependent decisions
