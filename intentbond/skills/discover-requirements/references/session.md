@@ -47,8 +47,7 @@ Example decision (inside `put_decision`'s `decision`):
     {"id": "unsure", "label": "Unsure", "outcome": "Keep the question open.", "disposition": "unsure"},
     {"id": "later", "label": "Defer", "outcome": "Leave this for another session.", "disposition": "defer"}
   ],
-  "sources": [{"path": "docs/spec.md", "requirement": "req~session-timeout~1"},
-              {"path": "docs/decisions/inactivity.md"}]
+  "sources": [{"path": "docs/spec.md", "requirement": "req~session-timeout~1"}]
 }
 ```
 
@@ -69,9 +68,11 @@ The recap's `next` is the first eligible unresolved decision in insertion order;
 the skill chooses the consequential question, not a numeric ranking algorithm.
 `budget_reached` is advisory for older callers that omit `limit`. For chat start
 with `{"session_id":"inactivity","event_id":"start","goal":"Prevent unattended access","cluster":"Timeouts","budget":5,"limit":7}`.
-Use the returned `recap.revision` on each next mutation. The limit allows zero
-to two extensions beyond the checkpoint. Each substantive follow-up gets a new
-ID. A note needs no card and consumes no decision. End the round at zero
+Use the returned `recap.revision` on each next mutation. Each mutation already returns a recap;
+reuse it during an active interview instead of making another `recap` call after
+every answer. Omit optional decision fields when their defaults fit. The limit
+allows zero to two extensions beyond the checkpoint. Each substantive follow-up
+gets a new ID. A note needs no card and consumes no decision. End the round at zero
 remaining. A later round can start from the prior recap and open items.
 
 Only supply `rejected` for an explicit exclusion. It maps alternative IDs to
@@ -112,9 +113,12 @@ old stored patches are historical and are not automatically refreshed.
 
 ## Reviewable records
 
-Bind a separate, preferably new Markdown record path as a whole-file source
-when registering the first decision. Include this field in the proposal
-alongside the specification changes (example for a single decision):
+Choose a separate new Markdown record path when preparing the proposal; it needs
+no earlier source binding and does not reopen settled decisions. Leave
+`records.before` empty or omit it for a new file. To revise an existing record,
+bind its path as a whole-file source on a selected decision before settling that
+decision. Include this field alongside the specification changes (example for a
+single decision):
 
 ```json
 {
@@ -133,12 +137,17 @@ alongside the specification changes (example for a single decision):
 Each selected decision needs a public summary and one or more requirement
 IDs declared in its linked proposed files. Use a fresh path per topic or
 provide the exact prior record text as `records.before` when revising it.
+An existing empty file is still an existing record; empty prior text cannot
+replace it. The new-path exception applies only to generated decision records;
+requirement changes still need linked sources.
 An optional entry field `merge` maps redundant unselected option IDs to
 their representative ID. Never merge an explicit exclusion into a selection.
 The proposal includes a separate Markdown change and `requirement_links`.
 Review summaries, option labels, reasons and notes for private details before
-sharing. Do not publish the session JSON. For an informal project without
-requirement IDs, draft linked prose in the project's format for review.
+sharing. Matched backtick spans retain inline code formatting without introducing
+headings, raw HTML or requirement declarations from the supplied text. Do not
+publish the session JSON. For an informal project without requirement IDs, draft
+linked prose in the project's format for review.
 
 Sessions use atomic JSON replacement under a file lock, with revision checks
 and retained event inputs. They are optional local workflow records, not an

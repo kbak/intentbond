@@ -1,5 +1,6 @@
 """Exercise the shared interview from installed client entry points through a draft."""
 
+import copy
 import json
 import os
 import subprocess
@@ -35,7 +36,7 @@ class ConversationTests(unittest.TestCase):
         payload = dict(session_id=self.key, event_id=f"e{revision}", revision=revision, **data)
         return execute(self.repo, self.state, operation, payload)
 
-    def add(self, key="privacy", **fields):
+    def add(self, key="privacy", *, sources=None, **fields):
         return self.call(
             "put_decision",
             decision={
@@ -50,7 +51,7 @@ class ConversationTests(unittest.TestCase):
                     {"id": "brief", "label": "Copy notes", "outcome": "Only summaries travel."},
                     {"id": "skip", "label": "Defer", "outcome": "Wait.", "disposition": "defer"},
                 ],
-                "sources": [{"path": "docs.md"}, {"path": self.record}],
+                "sources": [{"path": "docs.md"}] if sources is None else sources,
             },
             **fields,
         )
@@ -58,7 +59,7 @@ class ConversationTests(unittest.TestCase):
     def answer(self, key="privacy", **fields):
         return self.call("answer", decision_id=key, actor="private-actor", **fields)
 
-    def draft(self, **entry):
+    def draft(self, *, record_fields=None, **entry):
         return self.call(
             "proposal",
             decision_ids=["privacy"],
@@ -79,8 +80,111 @@ class ConversationTests(unittest.TestCase):
                         **entry,
                     }
                 },
+                **(record_fields or {}),
             },
         )["result"]
+
+    def test_new_record_path_can_be_chosen_after_settlement(self):
+        # [utest->req~ib-discovery-proposal~1]
+        # [utest->req~ib-discovery-records~1]
+        self.add()
+        self.answer(choice="local")
+        settled = copy.deepcopy(self.call("recap")["session"]["decisions"])
+        self.record = "decisions/chosen-later.md"
+        result = self.draft()
+        self.assertIn({"path": self.record, "sha256": None}, result["sources"])
+        self.assertEqual(self.call("recap")["session"]["decisions"], settled)
+        self.assertFalse((self.repo / self.record).exists())
+        subprocess.run(
+            ["git", "apply", "--check", "-"],
+            cwd=self.repo,
+            input=result["patch"],
+            text=True,
+            check=True,
+        )
+
+    def test_existing_record_requires_current_whole_file_binding(self):
+        # [utest->req~ib-discovery-proposal~1]
+        # [utest->req~ib-discovery-reconcile~1]
+        path = self.repo / self.record
+        path.parent.mkdir()
+        prior = "# Earlier decision\n\n`req~record~1`\n\nKeep the earlier explanation.\n"
+        path.write_text(prior)
+        for reference in (None, {"path": self.record, "requirement": "req~record~1"}):
+            sources = [{"path": "docs.md"}] + ([reference] if reference else [])
+            self.add(sources=sources)
+            self.answer(choice="local")
+            with self.assertRaisesRegex(CheckError, "whole-file source"):
+                self.draft(record_fields={"before": prior})
+        self.add(sources=[{"path": "docs.md"}, {"path": self.record}])
+        self.answer(choice="local")
+        with self.assertRaisesRegex(CheckError, "Empty before"):
+            self.draft()
+        with self.assertRaisesRegex(CheckError, "match exactly once"):
+            self.draft(record_fields={"before": "Missing text"})
+        result = self.draft(record_fields={"before": prior})
+        self.assertIsNotNone(result["sources"][1]["sha256"])
+        self.assertEqual(path.read_text(), prior)
+        path.write_text(prior + "Another decision.\n")
+        with self.assertRaisesRegex(CheckError, "unsettled or stale"):
+            self.draft(record_fields={"before": prior})
+
+    def test_new_record_exception_preserves_proposal_boundaries(self):
+        # [utest->req~ib-discovery-proposal~1]
+        self.add()
+        self.answer(choice="local")
+        with self.assertRaises(CheckError):
+            self.draft(record_fields={"before": "Not a new record"})
+        for path in ("../outside.md", "/absolute.md", ".git/record.md", "record.txt", "docs.md"):
+            with self.subTest(path=path), self.assertRaises(CheckError):
+                self.draft(record_fields={"path": path})
+        outside = self.root / "outside"
+        outside.mkdir()
+        (self.repo / "alias").symlink_to(outside, target_is_directory=True)
+        (self.repo / "dangling.md").symlink_to(outside / "missing.md")
+        for path in ("alias/record.md", "dangling.md"):
+            with self.subTest(path=path), self.assertRaisesRegex(CheckError, "symlink"):
+                self.draft(record_fields={"path": path})
+        with self.assertRaisesRegex(CheckError, "not linked"):
+            self.call(
+                "proposal",
+                decision_ids=["privacy"],
+                changes=[{"path": "unbound.md", "before": "", "after": "A new requirement."}],
+            )
+        path = self.repo / self.record
+        path.parent.mkdir()
+        path.touch()
+        with self.assertRaisesRegex(CheckError, "whole-file source"):
+            self.draft()
+        self.assertFalse(self.call("recap")["session"]["proposals"])
+
+    def test_record_prose_preserves_code_and_escapes_other_markup(self):
+        # [utest->req~ib-discovery-records~1]
+        # [utest->req~ib-discovery-rationale~1]
+        self.add()
+        self.answer(
+            choice="local",
+            rationale="Use `ib discover` with `<script>& payload</script>`.",
+            rejected={"copy": "Avoid `` `raw` `` history."},
+        )
+        self.call("note", note_id="code", kind="opportunity", summary="Try `ib recap`.")
+        md = self.draft(summary="`req~example~1`\n# Heading <img src=x> [link](target)")["changes"][
+            1
+        ]["after"]
+        self.assertIn("Choice: `req~example~1` \\# Heading \\<img src=x\\>", md)
+        self.assertIn(r"\[link\](target)", md)
+        self.assertIn("Reason: Use `ib discover`", md)
+        self.assertIn("`<script>& payload</script>`", md)
+        self.assertIn("Avoid `` `raw` `` history.", md)
+        self.assertIn("Try `ib recap`.", md)
+        self.assertNotIn("\n`req~example~1`", md)
+        for summary, escaped in (
+            ("An unmatched `tick", r"An unmatched \`tick"),
+            (r"Escaped \`literal\`", r"Escaped \\\`literal\\\`"),
+            ("```fenced```", "Choice: ```fenced```"),
+        ):
+            with self.subTest(summary=summary):
+                self.assertIn(escaped, self.draft(summary=summary)["changes"][1]["after"])
 
     def test_agent_installation_and_shared_cli(self):
         # [utest->req~ib-discovery-conversation~1]

@@ -103,9 +103,18 @@ def open_items(session, rows):
 
 
 def _inline(value):
-    # Never inject a heading, raw HTML or an OFT declaration from interview prose.
+    # Keep prose on one line and escape markup outside matched code spans.
     line = " ".join(text(value, "record text").split())
-    return re.sub(r"([\\`*_{}\[\]<>|~])", r"\\\1", line)
+    parts = []
+    end = 0
+    for span in re.finditer(r"\\.|(?<!`)(`+)(?!`)(.+?)(?<!`)\1(?!`)", line):
+        if span[1] is None:
+            continue
+        parts.append(re.sub(r"([\\`*_{}\[\]<>|~#])", r"\\\1", line[end : span.start()]))
+        parts.append(span[0])
+        end = span.end()
+    parts.append(re.sub(r"([\\`*_{}\[\]<>|~#])", r"\\\1", line[end:]))
+    return "".join(parts)
 
 
 # [impl->req~ib-discovery-records~1]
@@ -189,7 +198,8 @@ def record_change(session, chosen, records, drafts, items):
         if not targets or len(set(targets)) != len(targets):
             raise CheckError("Each decision needs distinct requirement links")
         links[key] = {req: _requirement_path(decision, drafts, req) for req in targets}
-        lines.extend(["", f"## {key}", "", _inline(entry["summary"]), ""])
+        # The prose prefix keeps a leading code span from becoming an OFT declaration or fence.
+        lines.extend(["", f"## {key}", "", f"Choice: {_inline(entry['summary'])}", ""])
         for req, source in links[key].items():
             relative = posixpath.relpath(source, posixpath.dirname(path) or ".")
             lines.append(f"- Requirement: [`{req}`]({quote(relative)})")

@@ -479,19 +479,22 @@ def proposal(repo, session, data):
     patches, bindings = [], []
     items = recap(repo, session)["open_items"]
 
-    def add_change(change):
+    def add_change(change, *, record=False):
         path = relative_path(change["path"])
         if path in drafts:
             raise CheckError("Use one proposal change per file")
         allowed = [r for r in refs if r["path"] == path]
-        if not allowed:
-            raise CheckError(f"Proposal path is not linked to the selected decisions: {path}")
         file = _file(repo, path)
-        before_file = file.read_bytes().decode("utf-8") if file.exists() else ""
         before = change["before"]
         after = text(change["after"], "proposed requirement text")
         if not isinstance(before, str):
             raise CheckError("before must be text")
+        if record:
+            if (file.exists() or before) and not any("requirement" not in r for r in allowed):
+                raise CheckError("Link the decision record as a separate whole-file source")
+        elif not allowed:
+            raise CheckError(f"Proposal path is not linked to the selected decisions: {path}")
+        before_file = file.read_bytes().decode("utf-8") if file.exists() else ""
         if not before:
             if file.exists():
                 raise CheckError("Empty before is only for a new, linked document")
@@ -526,10 +529,8 @@ def proposal(repo, session, data):
         add_change(change)
     if "records" in data:
         records = object_value(data["records"], "records")
-        if not any(r["path"] == records["path"] and "requirement" not in r for r in refs):
-            raise CheckError("Link the decision record as a separate whole-file source")
         record, links = record_change(session, chosen, records, drafts, items)
-        add_change(record)
+        add_change(record, record=True)
         changes.append(record)
     result = {
         "id": data["event_id"],

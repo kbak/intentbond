@@ -223,6 +223,8 @@ Include the choice and any stated reason. Keep raw conversations and personal
 attribution outside this record. Consolidate equivalent alternatives while
 preserving differences in meaning. Mark an alternative as rejected only when
 the stakeholder explicitly ruled it out. Preserve the scope of the rejection.
+Preserve inline code in public prose without introducing headings, raw HTML or
+requirement declarations from the supplied text.
 
 Example: A stakeholder combines two options and rules out a separate prompt.
 Record the combined choice and the explicit exclusion. The suggestion to
@@ -311,7 +313,11 @@ Documentation: [session operations](../intentbond/skills/discover-requirements/r
 For selected current settled decisions whose dependencies are also settled,
 generate a review-only patch replacing exact unique text within linked source
 sections/files, or creating a linked missing document. Retain the source and
-decision bindings with the proposal. Never write repository sources or grant
+decision bindings with the proposal. A separate new Markdown decision record may
+be chosen at proposal time with empty prior text, without binding it to a decision
+or reopening settlement. Revising an existing record requires a whole-file source
+binding on a selected decision and exact unique nonempty prior text. An existing
+empty file does not qualify as a new record. Never write repository sources or grant
 approval through discovery operations. A recap must expose effective status,
 stale sources, conflicts, blocked dependencies, budget and the next eligible
 decision. These records are advisory; maintained project documents retain
@@ -324,7 +330,8 @@ Covers:
 Needs: impl, utest
 
 Implementation: [discovery.py](../intentbond/discovery.py).
-Assertions: [test_discovery.py](../tests/test_discovery.py).
+Assertions: [test_discovery.py](../tests/test_discovery.py),
+[conversation tests](../tests/test_discovery_conversation.py).
 Documentation: [discovery](discovery.md).
 
 ### Reuse native Chopin decisions

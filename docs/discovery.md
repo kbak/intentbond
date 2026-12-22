@@ -63,7 +63,9 @@ meaning. The CLI checks bindings, revisions, the declared interview limit and
 the structure of the handoff.
 
 The agent proposes a patch to the existing specification with acceptance
-examples and a separate Markdown decision record. See [this project's
+examples and a separate Markdown decision record. A new record path can be chosen
+when drafting; revising an existing record requires binding it before settling
+the affected decision. See [this project's
 example](decisions/discovery.md). Check the proposed summaries, reasons and
 alternatives for accuracy and privacy. Never commit the private session JSON.
 A proposal remains local and review-only until someone applies it through
