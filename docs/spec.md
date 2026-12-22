@@ -96,7 +96,7 @@ also identifies deferred areas and evidence limits. All IDs use
 
 | Capability | Requirements | Boundary or review focus |
 | --- | --- | --- |
-| Requirement discovery | discovery-state, discovery-reconcile, discovery-proposal, discovery-chopin, discovery-interface | Optional sessions, native cards and proposed patches; no automatic semantic acceptance. |
+| Requirement discovery | discovery-state, discovery-conversation, discovery-rationale, discovery-records, discovery-reconsider, discovery-open-items, discovery-reconcile, discovery-proposal, discovery-chopin, discovery-interface | Conversational elicitation, decision records and review-only patches. Optional Chopin import. |
 | Baseline and policy | policy-source, baseline-selection | External-policy trust; further ambiguous-merge-base and schema cases. |
 | Tracing and revisions | coverage, revision-policy, empty-scope, python-annotations, lean-annotations | Python and Lean comment views preserve source locations; other languages keep OFT recognition. |
 | Source capture | source-identity, safe-symlinks, source-stability | Preserve exclusions and the change-then-restore observation limit. |
@@ -157,6 +157,135 @@ Implementation: [discovery.py](../intentbond/discovery.py).
 Assertions: [test_discovery.py](../tests/test_discovery.py).
 Documentation: [discovery](discovery.md) and [elicitation skill](../intentbond/skills/discover-requirements/SKILL.md).
 
+### Interview in the current conversation
+`req~ib-discovery-conversation~1`
+
+Use the same conversational skill by default in Codex and Claude Code.
+Provide explicit installation for either or both agents without replacing
+other skills. A user can start in ordinary language without a document title,
+special command or hosted service. Reuse existing answers in the checkout.
+Keep local sessions outside the repository and list them by checkout.
+
+Show the decision limit up front and ask one neutral question at a time.
+Before asking, present a small case, known current behavior and consequences
+in language the stakeholder can understand without reading code. Distinguish
+observations from promises. Allow a custom or conditional answer, uncertainty,
+deferral and an early stop. Prioritize risk, likely effect on the preferred
+design, dependencies and effort. Clarify material exceptions before drafting
+the affected rule. Leave unresolved work visible in the recap.
+
+In a default interview, aim for five or fewer decisions. At five, ask up to
+two additional material questions without a separate permission step. Require
+an explanation of what could change for each additional decision. At seven,
+recap and carry remaining cases forward. A new note or a replay consumes no
+additional slot. Older sessions without an explicit limit keep advisory budgets.
+
+Example: A receipt may already have arrived. Explain the current retry policy
+and the risks of duplicates and missing receipts before asking. If the fifth
+answer exposes a case where the buyer could be charged twice, raise that case
+now. After the seventh, record it for the next round.
+
+Covers:
+- `intent~ib-discover-promises~1`
+
+Needs: impl, utest
+
+Implementation: [agent setup](../intentbond/discovery_client.py) and
+[session handling](../intentbond/discovery.py).
+Guidance: [interview skill](../intentbond/skills/discover-requirements/SKILL.md).
+Assertions: [conversation tests](../tests/test_discovery_conversation.py).
+
+### Capture a reason with the original answer
+`req~ib-discovery-rationale~1`
+
+Invite an optional reason alongside the decision. A choice alone completes
+the answer. If the stakeholder gives no reason, leave it absent. Never
+infer one from the selected option or ask a separate question to obtain it.
+
+Example: “B” records the choice alone. “B because a second prompt interrupts
+the interview” also records the reason. Both answers advance immediately.
+
+Covers:
+- `intent~ib-discover-promises~1`
+
+Needs: impl, utest
+
+Implementation: [decision records](../intentbond/discovery_records.py).
+Assertions: [conversation tests](../tests/test_discovery_conversation.py).
+Decision record: [discovery decisions](decisions/discovery.md).
+
+### Preserve distinct alternatives in a decision record
+`req~ib-discovery-records~1`
+
+Propose a concise versioned decision record for review with the project
+documents. Link each decision to the requirement or requirements it informs.
+Include the choice and any stated reason. Keep raw conversations and personal
+attribution outside this record. Consolidate equivalent alternatives while
+preserving differences in meaning. Mark an alternative as rejected only when
+the stakeholder explicitly ruled it out. Preserve the scope of the rejection.
+Preserve inline code in public prose without introducing headings, raw HTML or
+requirement declarations from the supplied text.
+
+Example: A stakeholder combines two options and rules out a separate prompt.
+Record the combined choice and the explicit exclusion. The suggestion to
+generate reasons automatically remains unselected unless explicitly rejected.
+The proposal confers no approval.
+
+Covers:
+- `intent~ib-discover-promises~1`
+
+Needs: impl, utest
+
+Implementation: [decision records](../intentbond/discovery_records.py).
+Assertions: [conversation tests](../tests/test_discovery_conversation.py).
+Decision record: [discovery decisions](decisions/discovery.md).
+
+### Explain why a rejected option is relevant again
+`req~ib-discovery-reconsider~1`
+
+When a verified change gives a reason to revisit an explicit rejection,
+explain what changed since the rejection and why it matters. If the original
+reason is missing, say so without guessing. Raise the option during the
+interview if it could materially affect the decision at hand and a slot
+remains. At the limit, carry it forward to the next round. For other changes,
+include it in the recap. Raising an option leaves the rejection in force
+until explicitly changed.
+
+Example: A previous limitation no longer applies. If it affects the choice
+being made, explain the change now, even if nobody recorded the original
+reason. If it concerns a different feature, flag it in the recap.
+
+Covers:
+- `intent~ib-discover-promises~1`
+
+Needs: impl, utest
+
+Implementation: [decision records](../intentbond/discovery_records.py).
+Assertions: [conversation tests](../tests/test_discovery_conversation.py).
+Decision record: [discovery decisions](decisions/discovery.md).
+
+### Keep open questions and deferred opportunities distinct
+`req~ib-discovery-open-items~1`
+
+Include both kinds of open items in the proposed versioned project records.
+Link unresolved questions to the requirements whose meaning they could
+change. Keep deferred opportunities in a separate list outside the
+specification. Preserve their context for later review. Neither kind of
+item establishes an accepted requirement.
+
+Example: A fresh checkout after review shows an unanswered policy question
+alongside a link to the affected rule. A future improvement appears in the
+separate opportunities list and introduces no obligation in the specification.
+
+Covers:
+- `intent~ib-discover-promises~1`
+
+Needs: impl, utest
+
+Implementation: [decision records](../intentbond/discovery_records.py).
+Assertions: [conversation tests](../tests/test_discovery_conversation.py).
+Decision record: [discovery decisions](decisions/discovery.md).
+
 ### Reconcile decisions against current sources
 `req~ib-discovery-reconcile~1`
 
@@ -184,7 +313,11 @@ Documentation: [session operations](../intentbond/skills/discover-requirements/r
 For selected current settled decisions whose dependencies are also settled,
 generate a review-only patch replacing exact unique text within linked source
 sections/files, or creating a linked missing document. Retain the source and
-decision bindings with the proposal. Never write repository sources or grant
+decision bindings with the proposal. A separate new Markdown decision record may
+be chosen at proposal time with empty prior text, without binding it to a decision
+or reopening settlement. Revising an existing record requires a whole-file source
+binding on a selected decision and exact unique nonempty prior text. An existing
+empty file does not qualify as a new record. Never write repository sources or grant
 approval through discovery operations. A recap must expose effective status,
 stale sources, conflicts, blocked dependencies, budget and the next eligible
 decision. These records are advisory; maintained project documents retain
@@ -197,7 +330,8 @@ Covers:
 Needs: impl, utest
 
 Implementation: [discovery.py](../intentbond/discovery.py).
-Assertions: [test_discovery.py](../tests/test_discovery.py).
+Assertions: [test_discovery.py](../tests/test_discovery.py),
+[conversation tests](../tests/test_discovery_conversation.py).
 Documentation: [discovery](discovery.md).
 
 ### Reuse native Chopin decisions

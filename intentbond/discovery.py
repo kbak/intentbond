@@ -17,6 +17,8 @@ OPERATIONS = (
     "answer",
     "status",
     "priorities",
+    "note",
+    "resolve_note",
     "import_chopin",
     "recap",
     "proposal",
@@ -189,7 +191,10 @@ def bind_dependencies(session, decision):
         }
 
 
+# [impl->req~ib-discovery-conversation~1]
 def recap(repo, session):
+    from .discovery_records import open_items
+
     rows = []
     for key, decision in session["decisions"].items():
         state = _status(repo, decision, session["decisions"])
@@ -210,6 +215,7 @@ def recap(repo, session):
                 "conflict": decision.get("conflict", False),
             }
         )
+    limit = session.get("limit")
     return {
         "session_id": session["id"],
         "revision": session["revision"],
@@ -218,6 +224,9 @@ def recap(repo, session):
         "budget": session["budget"],
         "decisions_asked": len(rows),
         "budget_reached": len(rows) >= session["budget"],
+        "limit": limit,
+        "remaining": None if limit is None else max(0, limit - len(rows)),
+        "open_items": open_items(session, rows),
         "decisions": rows,
         "next": next(
             (
@@ -244,10 +253,18 @@ def _check_dependencies(decisions):
         visit(key, set())
 
 
+# [impl->req~ib-discovery-conversation~1]
 # [impl->req~ib-discovery-state~1]
 def put_decision(repo, session, data):
     raw = object_value(data["decision"], "decision")
     key = identifier(raw["id"])
+    previous = session["decisions"].get(key)
+    if not previous and "limit" in session:
+        count = len(session["decisions"])
+        if count >= session["limit"]:
+            raise CheckError("Interview limit reached. Record open items and recap.")
+        if count >= session["budget"]:
+            text(data.get("follow_up"), "follow_up explaining what could change")
     alternatives = copy.deepcopy(array(raw.get("alternatives", []), "alternatives"))
     unique_ids(alternatives, "alternative")
     labels = []
@@ -286,7 +303,6 @@ def put_decision(repo, session, data):
         text(assumption, "assumption")
     for dep in decision["depends_on"]:
         identifier(dep, "dependency")
-    previous = session["decisions"].get(key)
     if previous and all(previous.get(k) == v for k, v in decision.items()):
         return
     # A changed question, case, dependency or source binding cannot inherit settlement.
@@ -335,6 +351,8 @@ def _answer(decision, answer):
         decision["answer_id"] = answer["id"]
 
 
+# [impl->req~ib-discovery-rationale~1]
+# [impl->req~ib-discovery-records~1]
 def record_answer(repo, session, data):
     decision = _decision(session, data)
     if stale_sources(repo, decision):
@@ -345,11 +363,12 @@ def record_answer(repo, session, data):
     option = next((a for a in decision["alternatives"] if a["id"] == choice), None)
     if choice is not None and option is None:
         raise CheckError("Unknown alternative")
-    disposition = data.get(
-        "disposition", option.get("disposition", "answer") if option else "answer"
-    )
+    default = option.get("disposition", "answer") if option else "answer"
+    disposition = data.get("disposition", default)
     if disposition not in DISPOSITIONS:
         raise CheckError("Unknown answer disposition")
+    if default != "answer" and disposition == "answer":
+        raise CheckError("An uncertain or deferred choice cannot settle a decision")
     answer = {
         "id": data["event_id"],
         "actor": text(data["actor"], "actor"),
@@ -362,6 +381,31 @@ def record_answer(repo, session, data):
         raise CheckError("rationale must be text")
     if choice:
         answer["choice"] = choice
+    eligible = {
+        a["id"]
+        for a in decision["alternatives"]
+        if a.get("disposition", "answer") == "answer" and a["id"] != choice
+    }
+    if "includes" in data:
+        included = array(data["includes"], "includes")
+        if (
+            choice
+            or disposition != "answer"
+            or not included
+            or len(set(included)) != len(included)
+            or not set(included) <= eligible
+        ):
+            raise CheckError("A combined answer must identify distinct substantive options")
+        answer["includes"] = included.copy()
+        eligible.difference_update(included)
+    if "rejected" in data:
+        rejected = object_value(data["rejected"], "rejected")
+        if disposition != "answer" or not rejected.keys() <= eligible:
+            raise CheckError("Rejections must name distinct, unchosen substantive alternatives")
+        for reason in rejected.values():
+            if reason is not None:
+                text(reason, "rejection reason")
+        answer["rejected"] = copy.deepcopy(rejected)
     _answer(decision, answer)
     bind_dependencies(session, decision)
 
@@ -414,6 +458,8 @@ def priorities(session, data):
 
 # [impl->req~ib-discovery-proposal~1]
 def proposal(repo, session, data):
+    from .discovery_records import record_change
+
     chosen = array(data["decision_ids"], "decision_ids")
     if not chosen or len(chosen) != len(set(chosen)):
         raise CheckError("Select distinct settled decisions")
@@ -425,25 +471,30 @@ def proposal(repo, session, data):
         if any(_status(repo, session["decisions"][d]) != "settled" for d in decision["depends_on"]):
             raise CheckError(f"Unsettled dependency: {key}")
         refs.extend(decision["sources"])
-    changes = array(data["changes"], "changes")
+    changes = list(array(data["changes"], "changes"))
     if not changes:
         raise CheckError("Proposal needs a textual change")
-    paths = set()
+    drafts = {}
+    links = {}
     patches, bindings = [], []
-    for change in changes:
+    items = recap(repo, session)["open_items"]
+
+    def add_change(change, *, record=False):
         path = relative_path(change["path"])
-        if path in paths:
+        if path in drafts:
             raise CheckError("Use one proposal change per file")
-        paths.add(path)
         allowed = [r for r in refs if r["path"] == path]
-        if not allowed:
-            raise CheckError(f"Proposal path is not linked to the selected decisions: {path}")
         file = _file(repo, path)
-        before_file = file.read_bytes().decode("utf-8") if file.exists() else ""
         before = change["before"]
         after = text(change["after"], "proposed requirement text")
         if not isinstance(before, str):
             raise CheckError("before must be text")
+        if record:
+            if (file.exists() or before) and not any("requirement" not in r for r in allowed):
+                raise CheckError("Link the decision record as a separate whole-file source")
+        elif not allowed:
+            raise CheckError(f"Proposal path is not linked to the selected decisions: {path}")
+        before_file = file.read_bytes().decode("utf-8") if file.exists() else ""
         if not before:
             if file.exists():
                 raise CheckError("Empty before is only for a new, linked document")
@@ -460,6 +511,7 @@ def proposal(repo, session, data):
             after_file = before_file.replace(before, after, 1)
         if before_file == after_file:
             raise CheckError("Proposal has no change")
+        drafts[path] = after_file
         for line in difflib.unified_diff(
             before_file.splitlines(keepends=True),
             after_file.splitlines(keepends=True),
@@ -472,9 +524,19 @@ def proposal(repo, session, data):
         bindings.append(
             {"path": path, "sha256": digest(before_file.encode()) if file.exists() else None}
         )
+
+    for change in changes:
+        add_change(change)
+    if "records" in data:
+        records = object_value(data["records"], "records")
+        record, links = record_change(session, chosen, records, drafts, items)
+        add_change(record, record=True)
+        changes.append(record)
     result = {
         "id": data["event_id"],
         "decision_ids": chosen,
+        "requirement_links": links,
+        "open_items": items,
         "sources": bindings,
         "session_revision": session["revision"],
         "review_required": True,
@@ -496,6 +558,8 @@ def _new(repo, data):
     budget = integer(data.get("budget", 5), "budget")
     if budget < 1:
         raise CheckError("Budget must be positive")
+    if "limit" in data and not budget <= integer(data["limit"], "limit") <= budget + 2:
+        raise CheckError("Interview limit must be the budget plus zero to two follow-ups")
     return {
         "schema_version": 1,
         "id": identifier(data["session_id"], "session_id"),
@@ -504,6 +568,7 @@ def _new(repo, data):
         "goal": text(data["goal"], "goal"),
         "cluster": text(data["cluster"], "cluster"),
         "budget": budget,
+        **({"limit": data["limit"]} if "limit" in data else {}),
         "goals": goals,
         "priorities": {},
         "decisions": {},
@@ -537,7 +602,7 @@ def execute(repo, directory, operation, data):
     if not repo.is_dir() or directory.is_relative_to(repo):
         raise CheckError("Discovery state must be outside the source repository")
     key = identifier(data["session_id"], "session_id")
-    directory.mkdir(parents=True, exist_ok=True)
+    directory.mkdir(mode=0o700, parents=True, exist_ok=True)
     path = directory / f"{key}.json"
     lock = directory / f"{key}.lock"
     if path.is_symlink() or lock.is_symlink():
@@ -577,6 +642,10 @@ def execute(repo, directory, operation, data):
                 result = set_status(repo, session, data)
             elif operation == "priorities":
                 result = priorities(session, data)
+            elif operation in ("note", "resolve_note"):
+                from .discovery_records import update_note
+
+                result = update_note(repo, session, operation, data)
             elif operation == "import_chopin":
                 from .discovery_chopin import import_decision
 

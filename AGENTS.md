@@ -1,5 +1,10 @@
 # Working on IntentBond
 
+When asked to discover or clarify requirements, start the
+[requirements interview](intentbond/skills/discover-requirements/SKILL.md)
+directly in the current conversation. Use the current checkout and prior
+decisions. No setup interview or special command is needed.
+
 For repository changes, use the packaged
 [IntentBond development skill](intentbond/skills/intentbond/SKILL.md).
 Follow its linked references as needed for the task.

@@ -25,10 +25,15 @@ aligned as software evolves.
 
 ## How it works
 
-To discover unclear promises before implementation, use the optional
-[requirement-discovery workflow](docs/discovery.md). It combines bounded,
-example-driven conversations with resumable sessions and review-only requirement
-patches, using Chopin's native Planner for the browser interface.
+In **Codex or Claude Code**, try “Help me clarify the requirements for resuming
+an interrupted review.” IntentBond asks one concrete question at a time,
+summarizes what you decided and proposes linked changes for review. You can
+answer in your own words, pause, or switch agents in the same checkout.
+
+After installing IntentBond, run `ib install-skill` once to enable
+[requirements discovery](docs/discovery.md) for both agents. Open a fresh
+conversation in the project. No separate server, account or slash command is
+needed for the interview.
 
 IntentBond supports four activities throughout development:
 

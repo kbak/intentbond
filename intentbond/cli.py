@@ -66,15 +66,19 @@ def parser():
     )
     root.add_argument("--version", action="version", version=__version__)
     commands = root.add_subparsers(dest="action", required=True)
+    skills = commands.add_parser(
+        "install-skill", help="Enable conversational requirements discovery in your coding agents"
+    )
+    skills.add_argument("--agent", choices=("codex", "claude", "both"), default="both")
     discovering = commands.add_parser(
         "discover", help="Record requirement decisions and propose reviewable specification updates"
     )
     from .discovery import OPERATIONS
 
-    discovering.add_argument("operation", choices=(*OPERATIONS, "serve"))
+    discovering.add_argument("operation", choices=(*OPERATIONS, "list", "serve"))
     discovering.add_argument("--repo", type=Path, default=Path.cwd())
     discovering.add_argument(
-        "--state", type=Path, required=True, help="Session directory outside source"
+        "--state", type=Path, help="External session directory (default: per-checkout user state)"
     )
     discovering.add_argument("--input", type=Path, help="Operation JSON; stdin when omitted")
     comparing = commands.add_parser(
@@ -383,15 +387,25 @@ def parser():
 def main(argv=None):
     args = parser().parse_args(argv)
     try:
+        if args.action == "install-skill":
+            from .discovery_client import install_skill
+
+            for path in install_skill(args.agent):
+                print(path)
+            return 0
         if args.action == "discover":
             from .common import parse_json, read_json
             from .discovery import execute
+            from .discovery_client import default_state, list_sessions
             from .discovery_mcp import serve
 
+            args.state = args.state or default_state(args.repo)
+            if args.operation in ("list", "serve") and args.input:
+                raise CheckError(f"{args.operation} does not accept --input")
             if args.operation == "serve":
-                if args.input:
-                    raise CheckError("serve reads MCP messages from stdin, not --input")
                 serve(args.repo, args.state)
+            elif args.operation == "list":
+                print(json.dumps(list_sessions(args.repo, args.state), indent=2))
             else:
                 data = read_json(args.input) if args.input else parse_json(sys.stdin.read())
                 print(json.dumps(execute(args.repo, args.state, args.operation, data), indent=2))

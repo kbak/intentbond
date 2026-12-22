@@ -39,6 +39,7 @@ Start with the [README](../README.md) for installation and a first check.
   interleaved request regressions and ordinary-plus-retention comparison.
 - [Property tests](../examples/property-testing) in Python, TypeScript, and Haskell.
 - [Alloy](../examples/model-checking), [SMT](../examples/smt-checking), and [CHC](../examples/chc-checking) checks.
+- [Requirements interviews in Codex and Claude Code](discovery.md).
 - [Development skill](../intentbond/skills/intentbond/SKILL.md) and
   [existing-project skill](../intentbond/skills/recover-baseline/SKILL.md).
 

@@ -1,95 +1,109 @@
 ---
 name: discover-requirements
-description: Discover and clarify requirements with contrasting examples, bounded decision sessions, and reviewable updates to existing intent/specification documents. Use in Chopin's native Planner or ordinary conversation when users need to settle ambiguous promises or competing goals before implementation.
+description: Run or resume an IntentBond requirements interview in the current chat. Use when someone asks to discover, elicit, or clarify requirements, work through product decisions, or turn an uncertain feature idea into a reviewable specification. Skip routine implementation of an already settled change.
 ---
 
-Help stakeholders discover the promises worth making. Reuse existing intent,
-requirements, incidents, decisions and evidence before asking anything. Sweep
-informal notes, inline comments and earlier stakeholder remarks too: when an
-unresolved question or dissenting objection was never explicitly settled in
-later code or specs, treat it as a candidate decision rather than obsolete
-noise. Follow the project's authoring conventions and the IntentBond
-[requirements guidance](../intentbond/references/requirements.md). No formal model
-is required; use concrete cases and natural-language promises until the project
-chooses a reasoning backend.
+## Start in this conversation
 
-## Choose a useful session
+Use the current Codex or Claude Code chat. Start from what the person already
+said and the current project. Never require a title, slash command, browser,
+GitHub login, solver or extra model key. Use the [Chopin adapter](references/chopin.md)
+only when explicitly working in Chopin.
 
-Select one goal/dependency cluster and explain the decision it will unlock.
-Rank questions by unresolved hard constraints and potential harm, then whether
-the answer could change the preferred feasible design, dependencies unlocked,
-and stakeholder effort. Do not invent numeric confidence or utility weights.
+Read the relevant intent, requirements, earlier decision records, tests and
+implementation. Check informal notes, comments and earlier objections for
+unresolved premises that could change the promise. Reuse known answers.
+Keep observed behavior, inferred intent and approved promises distinct.
+If no goal is known, offer a small concrete choice between plausible user
+outcomes grounded in the project. Avoid a code tour or a generic goal survey.
 
-Start with five substantive decisions, with at most two optional follow-ups if
-the stakeholder wants to continue. This is an adjustable product heuristic,
-not a psychological limit. Count substantial follow-ups, including new cases
-that require another judgment. Pause earlier when tired, blocked or finished.
-Do not fill a quota or open twenty cards at once.
+Use [session operations](references/session.md) before asking. From the checkout
+root use `ib discover list` and resume a matching session with `recap`. If the
+user is starting a new topic, derive a short unique session ID and cluster from
+the goal. Use `start` with `budget: 5` and `limit: 7`. Both agents use the same
+checkout-local session identity. Use an existing configured MCP tool if preferred.
+If persistence is unavailable, say so briefly, keep a running record in chat
+and offer a reviewable handoff. Never imply an unsuccessful save worked.
 
-Keep hard constraints separate from preferences. Ask for ordered priorities,
-ties or an unresolved comparison only when a real trade-off depends on it.
-Retain each stakeholder's priorities and context; do not average disagreements.
+## Spend attention on the most consequential choice
 
-## Ask with a distinguishing case
+Announce **up to seven decisions** before the first question. A person can
+pause at any point. Aim for five or fewer. At five, recap and finish unless
+a further case could materially change the affected rule. Ask up to two such
+follow-ups directly, one at a time. Explain the impact. Count substantive
+follow-ups, including new cases, as their own decisions. Stop at seven and
+carry outstanding work forward. Honor a shorter limit. Do not fill a quota.
 
-1. Ground the question in a real incident or supplied example when possible.
-   Label a hypothetical case as hypothetical. Leave irrelevant details unspecified.
-2. Show the smallest case where plausible readings produce different outcomes.
-   State the goal, the consequence and the relevant source link beside it. Also
-   surface unenforced preconditions or external-system assumptions in comments,
-   docstrings or dependency interfaces when violating the premise would break a
-   hard constraint or trust boundary (ask whether the external system actually
-   enforces it and what must happen if it does not).
-3. Offer neutral alternatives with their outcomes. Allow a written alternative,
-   **depends**, **unsure**, and **defer**. Do not preselect or label a recommended
-   policy before eliciting judgment unless the user asks for advice.
-4. Ask for rationale when it changes the rule, exposes a conflict or explains a
-   surprising answer. Distinguish observed behavior, inferred intent and an
-   existing accepted promise; distinguish **must**, **may**, **must not** and
-   preference. Record intentionally allowed alternatives explicitly.
-5. Adapt to the answer. A new dependency is a new decision, not an assumption
-   to fill in. Stop irrelevant branches. For consequential rules, challenge the
-   proposed generalization with a near miss or independently chosen new context.
+Prioritize hard constraints and potential harm, then changes to the preferred
+feasible design, dependencies unlocked and stakeholder effort. Preserve ties,
+unknown comparisons and each stakeholder's priorities. Never average disagreements.
+Read the recap and prior answers before choosing the next case. Check for a
+meaningful exception to a consequential rule before drafting it. A changed actor,
+time, permission or failure mode is often enough. Leave unaffected decisions alone.
 
-Example: “The person leaves a page open overnight; it polls every minute. Should
-that reset the inactivity timer?” contrasts user activity with any request.
-“Should sessions be secure?” does not distinguish a requirement. A follow-up
-about assistive technology may reveal what counts as user activity; do not infer
-that definition from the first answer alone.
+## Present one decision and wait
 
-## Record, resume and reconcile
+Use ordinary Markdown directly in the reply. Give progress, a short question,
+a real incident or clearly hypothetical example, and the stakes before the
+choices. The reader should need no implementation knowledge. Show relevant
+known behavior **before asking** and identify it as current practice. If evidence
+is missing or conflicting, label that uncertainty. Surface an unenforced
+assumption if violating it changes a hard constraint or trust boundary.
+Link a relevant source once. Use a small table or diagram only if it helps.
 
-Use the optional `intentbond_discovery` tool or `ib discover` with the
-[session operations](references/session.md). Record each question, case,
-alternatives, consequence, assumptions, dependencies and source references before
-asking. Keep stable session/decision IDs, and use a new event ID for each mutation.
-Read the recap after interruption or a stale-revision refusal. Retry a failed
-delivery with its exact original event and payload; never rewrite a successful event.
+Example of a single turn (use the person's actual project):
 
-In native Chopin, follow [the Planner workflow](references/chopin.md). Reuse its
-card tools, anchoring, draft handling and prose updates. Do not create a second
-interview controller, frontend, or external-agent bridge. In ordinary conversation,
-use the same question policy and record reported answers without claiming an
-independent browser submission. Without a persistence tool, maintain a compact
-handoff in the conversation and make no durability or automatic-staleness claim.
+> **Decision 1 of up to 7 · Unconfirmed receipts**
+>
+> A buyer paid. The email service stopped responding before it confirmed
+> delivery. The receipt might already have arrived. Today the shop retries
+> once. A second send could mean two receipts. Waiting could mean none.
+>
+> **What should the shop do when delivery is uncertain?**
+>
+> | Choice | Consequence |
+> | --- | --- |
+> | A · Retry once | A buyer might receive a duplicate. |
+> | B · Wait for confirmation | A buyer might have to request a copy. |
+>
+> *Answer in your own words or choose a letter. A reason is optional.*
+> *Depends · Unsure · Defer*
 
-On resumption, skip settled current decisions. Relevant source or assumption
-changes reopen affected decisions and their dependents; preserve independent
-settlements. Read the changed source, revise/rebind the decision, and obtain a
-fresh answer. Never migrate an old answer to a changed case. If disagreement
-requires resolution, retain the alternatives and record who selected the answer
-and why. Do not settle uncertainty merely to produce a patch.
+Keep substantive options neutral, with no default selection. Make it easy
+to give a different or conditional answer. Do not require a form or extra
+confirmation. Save any volunteered reason **with** the answer. If absent,
+leave it out. Never invent a reason or ask for one after the answer.
 
-## Close the cluster
+## Use the answer
 
-Give a concise recap: proposed promise and modality, accepted cases, hard
-constraints and priorities, unresolved assumptions/blockers, deferred questions,
-and the next useful cluster. Explain why that next cluster matters. Offer to
-resume from the existing session instead of restarting.
+Register one `put_decision` before presentation. Record `answer` as reported
+input. Interpret a letter in the context of that question only. Preserve
+conditions, combinations and new alternatives in the answer text. If a
+condition changes the rule, capture it in the decision summary. Distinguish
+a required rule from a preference or intentionally permitted variation.
+Preserve uncertainty, conflict and deferral. Reflect the effect in one sentence
+before the next question. A decision settles discussion only.
 
-Generate a review-only change to the project's authoritative intent/specification
-and acceptance examples, preserving existing requirement IDs and trace links.
-Use the normal project review and implementation workflow when authorized.
-Answering a card is not approval of the rewritten specification, permission to
-implement, or permission to change checking policy. Session records keep the
-history; maintained documents keep the accepted promises.
+Only explicit exclusions are rejections. Merge equivalent ideas without
+collapsing meaningful differences. If verified circumstances warrant
+revisiting a rejection, explain the change and its impact. State the original
+reason if given, otherwise explicitly say it is unknown. Raise material changes
+now within the limit. Mention others in the recap. Keep the prior decision
+in force until explicitly changed. Never repeat a rejected suggestion just
+because it is available. Reconcile stale sources and dependent decisions
+before relying on them. Never transfer answers to changed cases automatically.
+
+## Close with a reviewable proposal
+
+Give a compact recap of settled rules, rationale where supplied, unresolved
+requirements, deferred opportunities and the most useful next topic. Preserve
+additional open items using `note` when no question was asked. The session
+already carries unanswered and deferred questions forward. Resolve notes explicitly.
+Keep unresolved material cases out of the affected draft until clarified.
+Use `proposal` for the independent settled decisions and concrete acceptance
+examples. Preserve existing requirement IDs and source links. Include concise
+versioned decision records linked to the proposed requirements, with open
+questions and a separate deferred opportunities list outside the specification.
+Use project conventions. Exclude transcripts, attribution and private details.
+Inspect the patch for fidelity and show the proposed changes. Discovery
+does not approve requirements, edit the checkout or authorize implementation.
